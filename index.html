@@ -253,7 +253,7 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
  #cmpv{--cvp:max(24px,calc((100vw - 1100px)/2 + 24px))}
  #cmpv :is(.cv-h,.cv-scroll){padding-left:var(--cvp);padding-right:var(--cvp)}
  #cmpv .cv-sb{left:var(--cvp);margin-left:var(--cvp);margin-right:var(--cvp);width:calc(100vw - 2*var(--cvp))}
- #cmpv .ctab th,#cmpv .ctab td{width:200px;min-width:200px;max-width:280px;padding:14px 14px}
+ #cmpv .ctab th,#cmpv .ctab td{width:170px;min-width:170px;max-width:280px;padding:14px 12px}
  #cmpv .ctab .k{width:96px;min-width:96px}
  .cell{padding:24px 20px 20px}
  .frow{grid-template-columns:240px minmax(0,1fr) auto;gap:12px}
@@ -576,11 +576,16 @@ body.lk main,body.lk #fab,body.lk #toast{display:none!important}
 .cv-sum{padding:12px 16px 10px;font-size:13px;font-weight:600;color:var(--sub);word-break:keep-all}
 .cv-scroll{overflow-x:auto;padding:16px 16px 24px}
 @media (min-width:640px){.cv-swipe{display:none}}
-.ctab{border-collapse:separate;border-spacing:0;font-size:13px;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);background:#fff}
-.ctab th,.ctab td{padding:12px 10px;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:#fff;width:170px;min-width:170px;max-width:240px;text-align:left;font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
-.ctab th:last-child,.ctab td:last-child{border-right:0}
+.ctab{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:transparent}
+.ctab th,.ctab td{padding:12px 10px;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:#fff;width:168px;min-width:168px;max-width:240px;text-align:left;font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
+.ctab thead tr:first-child>*{border-top:1px solid var(--line)}
+.ctab tr>:first-child{border-left:1px solid var(--line)}
+.ctab thead tr:first-child>:first-child{border-top-left-radius:16px}
+.ctab thead tr:first-child>:last-child{border-top-right-radius:16px}
+.ctab tbody tr:last-child>:first-child{border-bottom-left-radius:16px}
+.ctab tbody tr:last-child>:last-child{border-bottom-right-radius:16px}
 .ctab .k{position:sticky;left:0;z-index:2;width:74px;min-width:74px;white-space:nowrap;background:color-mix(in srgb,var(--canvas) 45%,#fff);font-weight:700;font-size:13px;color:var(--sub);box-shadow:1px 0 0 var(--line)}
-.ctab tr:last-child>*,.ctab tr.cv-nob>*{border-bottom:0}
+.ctab tfoot th,.ctab tfoot td{border:0!important;background:transparent!important;box-shadow:none!important;padding-top:12px;padding-bottom:4px}
 .ctab .fv{background:var(--bud)}
 .cv-imgw{position:relative}
 .cv-img{display:block;width:100%;height:88px;object-fit:cover;border-radius:12px;background:var(--canvas);cursor:zoom-in}
@@ -590,27 +595,27 @@ body.lk main,body.lk #fab,body.lk #toast{display:none!important}
 .cv-popi{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;font:700 13px/1.2 var(--f-body);color:var(--ink);cursor:pointer;white-space:nowrap}
 .cv-popi:hover{background:var(--c2)}
 .cv-popi.del{color:#DC2626}
-.cv-imgadd{display:flex;align-items:center;justify-content:center;height:44px;border:1px dashed rgba(43,37,34,.24);border-radius:12px;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;background:rgba(43,37,34,.02)}
+.cv-imgadd{display:flex;align-items:center;justify-content:center;height:88px;border:1px dashed rgba(43,37,34,.24);border-radius:12px;font-size:12px;font-weight:700;color:var(--sub);cursor:pointer;background:rgba(43,37,34,.02)}
 .cv-imgadd:hover{border-color:var(--ink);color:var(--ink)}
 .cv-nm{font-weight:700;font-size:15px;line-height:1.3}
 .cv-in,.cv-ta{display:block;width:100%;min-width:0;background:transparent;border:1px solid transparent;border-radius:10px;padding:5px 7px;margin:-5px -7px;font-family:var(--f-body);color:var(--ink);transition:border-color .15s,background-color .15s}
 .cv-in:hover,.cv-ta:hover{background:rgba(43,37,34,.03)}
 .cv-in:focus,.cv-ta:focus{background:#fff;border-color:var(--ink);outline:0}
 .cv-ta{resize:none;overflow:hidden;font-size:13px;font-weight:600;line-height:1.5;min-height:66px;width:calc(100% + 14px)}
+.cv-ta.cv-lk{min-height:30px;font-size:12.5px;font-weight:500;line-height:1.4;word-break:break-all;width:100%;margin:0;padding:4px 6px}
 .cv-in{width:calc(100% + 14px)}
 .cv-in::placeholder,.cv-ta::placeholder{color:#9A8F88;font-weight:500}
 .cv-stwrap .cs{margin-top:0;display:inline-block}
 .cv-stwrap .cs-btn{width:auto;height:32px;padding:0 12px 0 10px;gap:6px;border:1px solid var(--line);border-radius:10px;background:#fff;font:600 13px/1 var(--f-body);letter-spacing:-.02em;white-space:nowrap}
 .cv-stwrap .cs-btn>svg{display:none}
 .cv-stwrap .cs-btn.st .cs-val::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--d);margin-right:7px;vertical-align:.08em}
-.cv-ptog{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:rgba(43,37,34,.03);margin-bottom:8px}
-.cv-ptog button{padding:4px 9px;border-radius:8px;font:700 12px/1 var(--f-body);color:var(--sub)}
+.cv-ptog{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:rgba(43,37,34,.03);margin-bottom:8px}
+.cv-ptog button{padding:5px 9px;border-radius:6px;font:700 12px/1 var(--f-body);color:var(--sub)}
 .cv-ptog button.on{background:var(--ink);color:#fff}
 .cv-amt{display:flex;align-items:baseline;gap:3px}
 .cv-amt>span{font-family:var(--f-num);font-weight:700;font-size:14px;color:var(--sub);flex:none}
 .cv-amt .cv-in{width:100%;margin:0;padding:4px 6px}
-.cv-lkw{display:flex;align-items:center;gap:4px}
-.cv-lkw .cv-in{width:100%;margin:0;padding:5px 6px;font-size:12.5px}
+.cv-lkw{display:flex;align-items:flex-start;gap:4px}
 .cv-lka{flex:none;width:28px;height:28px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--ink);background:#fff}
 .cv-lka.hidden{display:none}
 .cv-fav{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:13px;font-weight:700;color:var(--sub)}
@@ -1737,7 +1742,7 @@ function grpBack(snap){
  snap.forEach(o => { const p = S.plans.find(x => x.id === o.id); if (!p || p.arch) return; ungroup(p); Object.assign(p, o.f); p.u = now; });
  save(); render(); if (!$('cmpv').classList.contains('hidden')) renderCmp();
 }
-function openCmp(id){ ui.cmp = id; renderCmp(); open_('cmpv'); $('cmpv').scrollTop = 0; }
+function openCmp(id){ ui.cmp = id; open_('cmpv'); renderCmp(); $('cmpv').scrollTop = 0; }
 function cmpNoteHTML(g, ms, p){
  const pos = ms.map(cost).filter(x => x > 0), min = pos.length ? Math.min(...pos) : 0;
  const c = cost(p), out = []; if (!c) return '금액 미정';
@@ -1745,7 +1750,7 @@ function cmpNoteHTML(g, ms, p){
  if (g.bud) out.push(c > g.bud ? `<span class="cv-bad">예산보다 ${won(c - g.bud)} 많아요</span>` : c < g.bud ? `예산보다 ${won(g.bud - c)} 적어요` : '예산과 같아요');
  return out.join('<br>');
 }
-function cmpAutoTa(el){ el.style.height = 'auto'; el.style.height = Math.max(66, el.scrollHeight) + 'px'; }
+function cmpAutoTa(el){ el.style.height = 'auto'; const minH = el.classList.contains('cv-lk') ? 30 : 66; el.style.height = Math.max(minH, el.scrollHeight) + 'px'; }
 function cmpRefreshMeta(){
  const g = grpOf(ui.cmp), v = $('cmpv'); if (!g || v.classList.contains('hidden')) return;
  const ms = members(g), pk = pickOf(g);
@@ -1776,16 +1781,17 @@ function renderCmp(){
    ${row('좋은 점', p => `<textarea class="cv-ta cv-good" data-cf="pros" data-id="${p.id}" rows="3" placeholder="한 줄에 하나씩 입력" aria-label="좋은 점">${esc(p.pros || '')}</textarea>`)}
    ${row('아쉬운 점', p => `<textarea class="cv-ta cv-bad" data-cf="cons" data-id="${p.id}" rows="3" placeholder="한 줄에 하나씩 입력" aria-label="아쉬운 점">${esc(p.cons || '')}</textarea>`)}
    ${row('메모', p => `<textarea class="cv-ta" data-cf="memo" data-id="${p.id}" rows="3" placeholder="메모 입력" aria-label="메모">${esc(p.memo || '')}</textarea>`)}
-   ${row('링크', p => `<div class="cv-lkw"><input type="url" inputmode="url" class="cv-in cv-lk" data-cf="link" data-id="${p.id}" value="${esc(p.link || '')}" placeholder="https://..." aria-label="링크"><a class="cv-lka${p.link ? '' : ' hidden'}" data-clink="${p.id}" href="${esc(normUrl(p.link))}" target="_blank" rel="noopener noreferrer" aria-label="링크 열기">↗</a></div>`, 'cv-nob')}
-   ${row('', p => `<div class="cv-btns"><button type="button" class="pill sm ${p.fav ? 'on' : ''}" data-cv="pick" data-id="${p.id}">이걸로 정하기</button><button type="button" class="pill sm" data-cv="out" data-id="${p.id}">비교에서 빼기</button></div>`)}
-   </tbody></table></div>
+   ${row('링크', p => `<div class="cv-lkw"><textarea class="cv-ta cv-lk" data-cf="link" data-id="${p.id}" rows="1" placeholder="https://..." aria-label="링크">${esc(p.link || '')}</textarea><a class="cv-lka${p.link ? '' : ' hidden'}" data-clink="${p.id}" href="${esc(normUrl(p.link))}" target="_blank" rel="noopener noreferrer" aria-label="링크 열기">↗</a></div>`)}
+   </tbody>
+   <tfoot><tr><th class="k"></th>${ms.map(p => `<td><div class="cv-btns"><button type="button" class="pill sm ${p.fav ? 'on' : ''}" data-cv="pick" data-id="${p.id}">이걸로 정하기</button><button type="button" class="pill sm" data-cv="out" data-id="${p.id}">비교에서 빼기</button></div></td>`).join('')}</tr></tfoot>
+   </table></div>
   ${g.bud && pk ? `<div class="sbar cv-sb show">${sbarHTML(esc(g.name), g.bud, cost(pk))}</div>` : ''}`}`;
  v.querySelectorAll('.cv-st-sel').forEach(sel => {
   enhanceSelect(sel);
   const btn = sel.nextElementSibling && sel.nextElementSibling.querySelector('.cs-btn');
   if (btn) { btn.classList.add('st'); btn.style.setProperty('--d', STC[sel.value] || '#C4BDB7'); }
  });
- v.querySelectorAll('.cv-ta').forEach(cmpAutoTa);
+ v.querySelectorAll('.cv-ta').forEach(cmpAutoTa); requestAnimationFrame(() => v.querySelectorAll('.cv-ta').forEach(cmpAutoTa));
 }
 $('cmpv').addEventListener('input', e => {
  const el = e.target, f = el.dataset && el.dataset.cf; if (!f) return;
@@ -1793,6 +1799,8 @@ $('cmpv').addEventListener('input', e => {
  if (f === 'name') { p.name = el.value; }
  else if (f === 'pros' || f === 'cons' || f === 'memo') { p[f] = el.value; cmpAutoTa(el); }
  else if (f === 'link') {
+  if (/[\r\n]/.test(el.value)) el.value = el.value.replace(/[\r\n]+/g, '');
+  cmpAutoTa(el);
   const raw = el.value.trim(), a = $('cmpv').querySelector(`[data-clink="${p.id}"]`);
   p.link = raw ? (/^https?:\/\//i.test(raw) ? raw : 'https://' + raw) : '';
   if (a) { a.classList.toggle('hidden', !p.link); a.href = p.link || '#'; }
