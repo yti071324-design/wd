@@ -70,6 +70,7 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible,tex
 .pill.sel,.pill[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .money{display:flex;align-items:baseline;gap:2px;font-family:var(--f-num);font-weight:700;font-size:var(--mfs,44px);line-height:1.1;letter-spacing:-.045em}
 .money input{font:inherit;letter-spacing:inherit;color:inherit;background:transparent;border:0;outline:0;padding:0;width:100%;min-width:0}
+.money span{flex:none;font-size:.6em;font-weight:700;letter-spacing:0;margin-left:1px}
 .money input::placeholder{font-size:.55em;color:#9A8F88}
 .cell{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 14px 16px;text-align:left;min-width:0;border-radius:12px;transition:box-shadow .18s,transform .12s}.cell.on{box-shadow:inset 0 0 0 var(--hl2) var(--ink)}
 .cname{font-weight:700;font-size:15px}
@@ -777,7 +778,7 @@ textarea.cv-ed{resize:none;overflow:hidden;min-height:42px}
   <div class="card bgrid overflow-hidden">
     <div class="bleft">
       <div>
-        <label class="money"><span aria-hidden="true">₩</span><input id="total" inputmode="numeric" aria-label="총 예산" placeholder="예산 입력"></label>
+        <label class="money"><input id="total" inputmode="numeric" aria-label="총 예산" placeholder="예산 입력"><span aria-hidden="true">원</span></label>
       </div>
       <div>
         <div class="track mix"><div id="bar" class="mixbar"></div></div>
@@ -1074,7 +1075,7 @@ const lab=c=>c==='결혼식준비'?'결혼식 준비':c;
 const PRI=['보통','중요','긴급'];
 const KEY='to-in-one-v2';
 const $=id=>document.getElementById(id);
-const won=n=>{n=Math.round(n||0);return (n<0?'-₩':'₩')+Math.abs(n).toLocaleString('ko-KR')};
+const won=n=>{n=Math.round(n||0);return (n<0?'-':'')+Math.abs(n).toLocaleString('ko-KR')+'원'};
 const num=s=>parseInt(String(s).replace(/[^0-9]/g,''))||0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1236,12 +1237,17 @@ function dday(){
 }
 
 function fitTotal(){
- const el=$('total'), box=el.closest('.money'), txt='₩'+(el.value||'0');
+ const el=$('total'), box=el.closest('.money'), unit=box.querySelector('span');
+ const val=el.value, hasVal=!!val.trim(), txt=hasVal?val:'0';
  const c=fitTotal.c||(fitTotal.c=document.createElement('canvas').getContext('2d'));
- const f0=44; c.font=`800 ${f0}px "Plus Jakarta Sans", "Pretendard Variable", "Noto Sans KR", sans-serif`;
- const w=c.measureText(txt).width-txt.length*0.045*f0, avail=box.clientWidth-6;
- const f=Math.max(20,Math.min(f0,f0*avail/Math.max(w,1)));
+ const f0=44; c.font=`700 ${f0}px "Plus Jakarta Sans", "Pretendard Variable", "Noto Sans KR", sans-serif`;
+ const wn=c.measureText(txt).width-txt.length*0.045*f0;
+ const wu=hasVal?f0*0.64+4:0;
+ const avail=Math.max(80,box.clientWidth-8);
+ const f=Math.max(20,Math.min(f0,f0*avail/Math.max(wn+wu,1)));
  box.style.setProperty('--mfs',f.toFixed(1)+'px');
+ if(unit) unit.style.display=hasVal?'':'none';
+ el.style.width=hasVal?Math.max(24,Math.min(avail-f*0.64-4,Math.ceil(wn*(f/f0)+6)))+'px':'100%';
 }
 function fitCells(){
  document.querySelectorAll('.camt').forEach(el=>{
@@ -1854,7 +1860,7 @@ function renderCmp(){
    ${row(p => `<div class="cv-strow"><button type="button" class="pill sm stp cv-stbtn" data-cv="stnext" data-id="${esc(p.id)}" style="--d:${STC[p.status] || '#C4BDB7'}" title="눌러서 다음 상태로 변경">${esc(p.status)}</button>${whoBtn(p)}</div>`)}
    ${row(p => p.img ? `<div class="cv-imgw"><img class="cv-img" src="${esc(iSrc(p.img))}" alt="" data-cv="zoom" data-id="${esc(p.id)}"><button type="button" class="cv-imgx" data-cv="imgmenu" data-id="${esc(p.id)}" aria-label="사진 변경 또는 삭제">×</button><div class="cv-imgpop hidden" data-imgpop="${esc(p.id)}"><label class="cv-popi">사진 변경<input type="file" accept="image/*" class="hidden" data-cfile="${esc(p.id)}"></label><button type="button" class="cv-popi del" data-cv="imgdel" data-id="${esc(p.id)}">사진 삭제</button></div></div>`
     : `<label class="cv-imgadd">사진 추가<input type="file" accept="image/*" class="hidden" data-cfile="${esc(p.id)}"></label>`)}
-   ${row(p => { const isFix = p.fix > 0 || (p._pm === 'fix' && !p.est), nt = note(p); return `<div class="cv-ptog"><button type="button" class="${!isFix ? 'on' : ''}" data-cv="pmode" data-mode="est" data-id="${esc(p.id)}">예상</button><button type="button" class="${isFix ? 'on' : ''}" data-cv="pmode" data-mode="fix" data-id="${esc(p.id)}">확정</button></div><div class="cv-pr cv-tap" data-cedit="price" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 금액 수정">${won(cost(p))}</div>${nt ? `<div class="cv-note">${nt}</div>` : ''}<div class="cv-depbox"><div class="cv-depl">계약금</div><div class="cv-depv cv-tap" data-cedit="dep" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 계약금 수정">₩ ${(p.dep || 0).toLocaleString('ko-KR')}</div></div>`; })}
+   ${row(p => { const isFix = p.fix > 0 || (p._pm === 'fix' && !p.est), nt = note(p); return `<div class="cv-ptog"><button type="button" class="${!isFix ? 'on' : ''}" data-cv="pmode" data-mode="est" data-id="${esc(p.id)}">예상</button><button type="button" class="${isFix ? 'on' : ''}" data-cv="pmode" data-mode="fix" data-id="${esc(p.id)}">확정</button></div><div class="cv-pr cv-tap" data-cedit="price" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 금액 수정">${won(cost(p))}</div>${nt ? `<div class="cv-note">${nt}</div>` : ''}<div class="cv-depbox"><div class="cv-depl">계약금</div><div class="cv-depv cv-tap" data-cedit="dep" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 계약금 수정">${won(p.dep || 0)}</div></div>`; })}
    ${row(p => `<div class="cv-tap" data-cedit="pros" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${lines(p.pros, 'cv-good', '좋은 점')}</div>`)}
    ${row(p => `<div class="cv-tap" data-cedit="cons" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${lines(p.cons, 'cv-bad', '아쉬운 점')}</div>`)}
    ${row(p => `<div class="cv-tap" data-cedit="memo" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${p.memo ? `<div class="whitespace-pre-wrap">${esc(p.memo)}</div>` : '<span class="cv-ph">메모</span>'}</div>`)}
@@ -2233,7 +2239,7 @@ function krUpdateAll(){
 }
 document.querySelectorAll('input.cost').forEach(i=>{i.insertAdjacentHTML('afterend','<div class="kr"></div>'); i.addEventListener('input',krUpdateAll)});
 $('total').closest('.money').insertAdjacentHTML('afterend','<div id="total-kr" class="kr"></div>');
-$('total').addEventListener('input',krUpdateAll);
+$('total').addEventListener('input',()=>{krUpdateAll();fitTotal();});
 krUpdateAll();
 (function(){
  const fab=$('fab'),addBtn=$('add');let tk=false;
