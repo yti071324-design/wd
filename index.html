@@ -1334,9 +1334,9 @@ function planRow(p){
  </article>`;
 }
 function cmpRow(g){
- const ms=members(g), pk=pickOf(g), fav=ms.find(p=>p.fav);
+ const ms=members(g).sort((a,b)=>(a.t||0)-(b.t||0)), pk=pickOf(g), fav=ms.find(p=>p.fav), thumb=(ms.find(p=>p.img)||{}).img;
  return `<article class="plan lrow cmpc" data-grp="${esc(g.id)}" role="button" tabindex="0" aria-label="${esc(g.name)} 비교표 보기">
-  <span class="lsw ${CHD[g.cat]||'c-white'}" title="${lab(g.cat)}">${GL[g.cat]||''}</span>
+  <span class="lsw ${CHD[g.cat]||'c-white'}" title="${esc(lab(g.cat))}">${thumb?`<img src="${esc(iSrc(thumb))}" alt="">`:(GL[g.cat]||'')}</span>
   <div class="lmid"><div class="lnm">${esc(g.name)}</div><div class="lmt"><i class="dot" style="--d:${STC['비교 중']}"></i><span>${ms.length}곳 비교</span>${fav?`<span aria-hidden="true">·</span><span class="lmemo">♥ ${esc(fav.name)}</span>`:''}</div></div>
   <div class="lamt">${pk&&cost(pk)?`${won(cost(pk))}<small>${g.bud?`예산 ${won(g.bud)}`:'예산 기준'}</small>`:'<span class="none">금액 없음</span>'}</div>
  </article>`;
