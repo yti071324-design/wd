@@ -205,7 +205,8 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .pe-tt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .pe-tt b{font-size:15px;font-weight:700;line-height:1.2}
 .pe-tt small{font-size:12px;font-weight:500;color:#6B625C;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pe-ted{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#9A8F88;font-size:13px;line-height:1;transition:background-color .15s,color .15s}
+.pe-ted{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#9A8F88;transition:background-color .15s,color .15s}
+.pe-ted.hidden{display:none}
 .pe-ted:hover{background:rgba(43,37,34,.06);color:var(--ink)}
 .pe-prev:not(.hidden){display:flex}.pe-prev{gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:16px}
 .pe-prev img{border-radius:10px;background:var(--canvas)}
@@ -842,7 +843,7 @@ textarea.cv-ed{resize:none;overflow:hidden;min-height:42px}
       <section>
         <div class="pe-sh">자료</div>
         <div class="pe-tiles">
-          <div id="f-link-tile" class="pe-tile" role="button" tabindex="0" aria-expanded="false"><span class="pe-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="pe-tt flex-1"><b>링크</b><small id="f-link-sub">주소 넣기</small></span><button type="button" id="f-link-ed" class="pe-ted hidden" aria-label="링크 수정" title="링크 수정">✎</button></div>
+          <div id="f-link-tile" class="pe-tile" role="button" tabindex="0" aria-expanded="false"><span class="pe-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="pe-tt flex-1"><b>링크</b><small id="f-link-sub">주소 넣기</small></span><button type="button" id="f-link-ed" class="pe-ted hidden" aria-label="링크 수정" title="링크 수정"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button></div>
           <button type="button" id="f-img-tile" class="pe-tile" aria-expanded="false"><span id="f-img-ic" class="pe-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><span class="pe-tt"><b>사진</b><small id="f-img-sub">고르기·붙여넣기</small></span></button>
         </div>
         <div id="f-link-box" class="hidden flex gap-2 mt-3">
@@ -1686,7 +1687,7 @@ function peToggleLinkBox(force){
 function peToggleImgOpts(force){
     const box = $('f-img-opts'), show = typeof force === 'boolean' ? force : box.classList.contains('hidden');
     box.classList.toggle('hidden', !show); $('f-img-tile').setAttribute('aria-expanded', show);
-    if (show) { $('f-link-box').classList.add('hidden'); $('f-link-tile').setAttribute('aria-expanded', 'false'); $('f-img-opts').classList.add('hidden'); $('f-img-tile').setAttribute('aria-expanded', 'false'); }
+    if (show) { $('f-link-box').classList.add('hidden'); $('f-link-tile').setAttribute('aria-expanded', 'false'); }
 }
 ['f-cat','f-status','f-pri','f-due'].forEach(id => $(id).addEventListener('change', peChips));
 $('f-due').addEventListener('input', peChips);
@@ -1721,7 +1722,7 @@ function openEdit(p, pre){
  $('f-memo').value = p?.memo || ''; 
  $('f-link').value = p?.link || '';
  $('f-link-preview').classList.add('hidden'); // 모달 열때 링크 미리보기 초기화
- $('f-link-box').classList.add('hidden'); $('f-link-tile').setAttribute('aria-expanded', 'false');
+ $('f-link-box').classList.add('hidden'); $('f-link-tile').setAttribute('aria-expanded', 'false'); $('f-img-opts').classList.add('hidden'); $('f-img-tile').setAttribute('aria-expanded', 'false');
  curWho = p?.who || ''; renderEditWho();
  setImg(p?.img || '');
  csRefresh(); krUpdateAll(); peChips(); peRest(); peLink(); editSnap0 = editSnap();
@@ -1857,7 +1858,7 @@ function renderCmp(){
    ${row(p => `<div class="cv-tap" data-cedit="pros" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${lines(p.pros, 'cv-good', '좋은 점')}</div>`)}
    ${row(p => `<div class="cv-tap" data-cedit="cons" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${lines(p.cons, 'cv-bad', '아쉬운 점')}</div>`)}
    ${row(p => `<div class="cv-tap" data-cedit="memo" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${p.memo ? `<div class="whitespace-pre-wrap">${esc(p.memo)}</div>` : '<span class="cv-ph">메모</span>'}</div>`)}
-   ${row(p => `<div class="cv-lkrow">${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="und">${esc(host(p.link))} ↗</a><button type="button" class="cv-lke" data-cedit="link" data-id="${esc(p.id)}" aria-label="링크 변경" title="링크 변경">✎</button>` : `<button type="button" class="cv-imgadd" data-cedit="link" data-id="${esc(p.id)}">https://...</button>`}</div>`)}
+   ${row(p => `<div class="cv-lkrow">${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="und">${esc(host(p.link))} ↗</a><button type="button" class="cv-lke" data-cedit="link" data-id="${esc(p.id)}" aria-label="링크 변경" title="링크 변경"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>` : `<button type="button" class="cv-imgadd" data-cedit="link" data-id="${esc(p.id)}">https://...</button>`}</div>`)}
    </tbody>
    <tfoot><tr>${ms.map(p => `<td><div class="cv-btns"><button type="button" class="pill sm" data-cv="pick" data-id="${esc(p.id)}">이걸로 정하기</button><button type="button" class="pill sm" data-cv="out" data-id="${esc(p.id)}">비교에서 빼기</button></div></td>`).join('')}</tr></tfoot>
    </table></div>
