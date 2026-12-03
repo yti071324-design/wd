@@ -594,7 +594,8 @@ body.lk main,body.lk #fab,body.lk #toast{display:none!important}
 .cv-h{position:sticky;top:0;left:0;z-index:4;background:var(--canvas);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
 .cv-sum{padding:12px 16px 10px;font-size:13px;font-weight:600;color:var(--sub);word-break:keep-all}
 .cv-wrap{margin:0 16px;padding:16px 0 24px}
-.cv-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0;padding:0}
+.cv-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0;padding:0}
+.ctab thead th{scroll-snap-align:start}
 @media (min-width:640px){.cv-swipe{display:none}}
 .ctab{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;background:transparent}
 .ctab th,.ctab td{padding:12px 10px;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:#fff;width:155px;min-width:155px;max-width:240px;text-align:left;font-weight:500;word-break:keep-all;overflow-wrap:anywhere;box-sizing:border-box}
@@ -608,7 +609,7 @@ body.lk main,body.lk #fab,body.lk #toast{display:none!important}
 .ctab .fv{background:var(--bud)}
 .cv-imgw{position:relative}
 .cv-img{display:block;width:100%;height:84px;object-fit:cover;border-radius:12px;background:var(--canvas);cursor:zoom-in}
-.cv-imgx{position:absolute;right:4px;top:4px;width:24px;height:24px;border:0;background:transparent;color:#fff;font:700 20px/1 var(--f-body);display:grid;place-items:center;text-shadow:0 1px 4px rgba(0,0,0,.78);cursor:pointer}
+.cv-imgx{position:absolute;right:0;top:0;width:36px;height:36px;border:0;background:transparent;color:#fff;font:700 20px/1 var(--f-body);display:grid;place-items:center;text-shadow:0 1px 4px rgba(0,0,0,.78);cursor:pointer}
 .cv-imgpop{position:absolute;right:4px;top:30px;z-index:10;min-width:94px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px rgba(43,37,34,.2);padding:4px;display:flex;flex-direction:column;gap:2px}
 .cv-imgpop.hidden{display:none}
 .cv-popi{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;font:700 13px/1.2 var(--f-body);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -635,7 +636,8 @@ body.lk main,body.lk #fab,body.lk #toast{display:none!important}
 .cv-depv{font-family:var(--f-num);font-size:13px;font-weight:700;line-height:1.35;margin-top:1px;color:#8A817C}
 .cv-lkrow{display:flex;align-items:center;gap:6px;min-width:0}
 .cv-lkrow a{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
-.cv-lke{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#9A8F88;font-size:13px;line-height:1}
+.cv-lke{position:relative;flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;color:#9A8F88;font-size:13px;line-height:1}
+.cv-lke::after{content:'';position:absolute;inset:-6px}
 .cv-lke:hover{background:rgba(43,37,34,.06);color:var(--ink)}
 .cv-ed{display:block;width:100%;min-width:0;background:transparent;border:0;border-radius:0;padding:0;margin:0;font:500 13px/1.5 var(--f-body);color:var(--ink);outline:0;box-sizing:border-box}
 .cv-ed.nm{font-size:15px;font-weight:700;line-height:1.3}
@@ -647,8 +649,11 @@ textarea.cv-ed{resize:none;overflow:hidden;min-height:42px}
 .cv-note{font-size:12px;font-weight:700;margin-top:4px;color:var(--sub)}
 .cv-good{color:var(--good)}.cv-bad{color:var(--rust)}
 .cv-li{display:block;font-weight:600;line-height:1.45;margin-bottom:3px}
-.cv-btns{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+@media (pointer:coarse){.cv-ed,.cv-ed.nm,.cv-ed.dep{font-size:16px}}
+.cv-btns{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .cv-btns .pill{justify-content:center}
+.cv-btns .cv-out{border-color:transparent;background:transparent;color:#8A817C;font-weight:600}
+.cv-btns .cv-out:hover{background:rgba(43,37,34,.04);color:var(--ink)}
 .cv-tip{padding:14px 16px 28px;font-size:13px;font-weight:600;color:var(--sub)}
 .cv-empty{margin:24px 16px;padding:24px;text-align:center;font-weight:700;border:2px dashed rgba(43,37,34,.3);border-radius:16px}
 .gpick{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:var(--hl) solid rgba(43,37,34,.18);border-radius:14px;font-weight:700;font-size:15px;text-align:left;background:#fff}
@@ -1866,7 +1871,7 @@ function renderCmp(){
    ${row(p => `<div class="cv-tap" data-cedit="memo" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${p.memo ? `<div class="whitespace-pre-wrap">${esc(p.memo)}</div>` : '<span class="cv-ph">메모</span>'}</div>`)}
    ${row(p => `<div class="cv-lkrow">${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="und">${esc(host(p.link))} ↗</a><button type="button" class="cv-lke" data-cedit="link" data-id="${esc(p.id)}" aria-label="링크 변경" title="링크 변경"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>` : `<button type="button" class="cv-imgadd" data-cedit="link" data-id="${esc(p.id)}">https://...</button>`}</div>`)}
    </tbody>
-   <tfoot><tr>${ms.map(p => `<td><div class="cv-btns"><button type="button" class="pill sm" data-cv="pick" data-id="${esc(p.id)}">이걸로 정하기</button><button type="button" class="pill sm" data-cv="out" data-id="${esc(p.id)}">비교에서 빼기</button></div></td>`).join('')}</tr></tfoot>
+   <tfoot><tr>${ms.map(p => `<td><div class="cv-btns"><button type="button" class="pill sm on" data-cv="pick" data-id="${esc(p.id)}">이걸로 정하기</button><button type="button" class="pill sm cv-out" data-cv="out" data-id="${esc(p.id)}">비교에서 빼기</button></div></td>`).join('')}</tr></tfoot>
    </table></div>
   </div>
   ${g.bud && pk ? `<div class="sbar cv-sb show">${sbarHTML(esc(g.name), g.bud, cost(pk))}</div>` : ''}`}`;
