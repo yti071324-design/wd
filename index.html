@@ -135,6 +135,22 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .wtag.both{background:#EFECE9;color:#6B625C}
 .wtag.p0{background:rgba(63,111,143,.12);color:#3F6F8F}
 .wtag.p1{background:rgba(176,74,98,.12);color:#B04A62}
+.wbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:-14px 0 18px}
+.wfilt{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wfilt button{height:30px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#6B625C;font:600 12.5px/1 var(--f-body);cursor:pointer;transition:transform .12s,background-color .15s,color .15s,border-color .15s;white-space:nowrap}
+.wfilt button:active{transform:scale(.95)}
+.wfilt button[aria-pressed=true][data-wf=""]{background:var(--ink);border-color:var(--ink);color:#fff}
+.wfilt button[aria-pressed=true][data-wf=both]{background:#E8E5E1;border-color:#DDD9D4;color:var(--ink)}
+.wfilt button[aria-pressed=true][data-wf="0"]{background:#3F6F8F;border-color:#3F6F8F;color:#fff}
+.wfilt button[aria-pressed=true][data-wf="1"]{background:#B04A62;border-color:#B04A62;color:#fff}
+.rchip{height:30px;padding:0 10px;border-radius:10px;border:1px solid rgba(176,74,98,.28);background:rgba(176,74,98,.08);color:#B04A62;font:700 12.5px/1 var(--f-body);display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:transform .12s,background-color .15s;white-space:nowrap}
+.rchip:active{transform:scale(.95)}
+.wsum{font-size:12.5px;font-weight:600;color:#6B625C;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wsum b{font-family:var(--f-num);font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.lst-st{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);line-height:1.35;cursor:pointer;transition:transform .12s,background-color .15s;white-space:nowrap}
+.lst-st::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--d);flex:none}
+.lst-st:active{transform:scale(.95)}
+.lst-st:hover{background:rgba(43,37,34,.03)}
 .vcard{position:relative;display:block;width:100%;text-align:left;padding:4px 0 4px 16px;background:transparent;border:0;border-left:2px solid var(--ink);border-radius:0;transition:transform .12s}.vcard:active{transform:scale(.98)}
 .vorn{display:none}.vorn i{width:28px;height:1px;background:rgba(43,37,34,.18)}
 .vcard .quote{display:block;font-size:22px}
@@ -229,6 +245,13 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .quote{font-family:'Noto Serif KR','Nanum Myeongjo',serif;font-weight:400;font-size:24px;line-height:1.65;letter-spacing:-.02em;word-break:keep-all}
 .bgrid{display:block}.bleft{display:flex;flex-direction:column;gap:20px;padding:24px 24px 18px}
 .bkv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;font-size:14px;font-weight:500;color:#6B625C}.bkv b{font-weight:700;color:var(--ink)}
+.bkv-btn{width:100%;text-align:left;padding:5px 8px;margin:6px -8px -4px;border:0;border-radius:10px;background:transparent;cursor:pointer;transition:background-color .15s,transform .12s}
+.bkv-btn:hover{background:rgba(43,37,34,.04)}
+.bkv-btn:active{transform:scale(.99)}
+.bkv-btn.on{background:rgba(176,74,98,.08)}
+.bkv-btn.on span,.bkv-btn.on b{color:#B04A62}
+.bkv-btn i{font-style:normal;margin-left:2px;color:#9A8F88;font-weight:700}
+.bkv-btn.on i{color:#B04A62}
 .bkv>b:last-child{font-family:var(--f-num);font-size:17px;letter-spacing:-.03em}.bkv #pct{white-space:nowrap;font-size:13px;color:var(--ink);margin-left:4px}#usage-desc .bkv>b:last-child{font-size:15px}#usage-desc .bkv+.bkv{margin-top:6px}.bkv.over>*,.bkv #pct.over{color:#DC2626}
 .bfoot{grid-column:1/-1;display:flex;justify-content:flex-end;padding:0 24px 20px}
 .cname{display:flex;align-items:center;gap:6px}.cname .ic{width:18px;height:18px}.cdot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(43,37,34,.14)}
@@ -617,7 +640,14 @@ body.lk main,body.lk #fab,body.lk #toast{display:none!important}
 .cv-popi.del{color:#DC2626}
 .cv-imgadd{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:#9A8F88;cursor:pointer;padding:2px 0}
 .cv-imgadd:hover{color:var(--ink)}
-.cv-nm{font-weight:700;font-size:15px;line-height:1.3}
+.cv-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.cv-nm{font-weight:700;font-size:15px;line-height:1.3;flex:1;min-width:0}
+.cv-mvs{display:inline-flex;align-items:center;gap:2px;flex:none;margin-top:-2px}
+.cv-mv{position:relative;width:22px;height:24px;border-radius:6px;border:0;background:transparent;color:#9A8F88;font:700 15px/1 var(--f-body);display:grid;place-items:center;cursor:pointer;transition:background-color .15s,color .15s,transform .12s}
+.cv-mv::after{content:'';position:absolute;inset:-4px}
+.cv-mv:hover:not(:disabled){background:rgba(43,37,34,.06);color:var(--ink)}
+.cv-mv:active:not(:disabled){transform:scale(.92)}
+.cv-mv:disabled{opacity:.25;cursor:default}
 .cv-tap{cursor:text}
 .cv-strow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .cv-stbtn{height:28px;font-size:12px;padding:0 10px;border-radius:10px;cursor:pointer}
@@ -818,6 +848,7 @@ textarea.cv-ed{resize:none;overflow:hidden;min-height:42px}
     <div id="stchips" class="flex gap-2 flex-wrap"></div>
   </div>
 
+  <div id="whobar" class="wbar"></div>
   <div id="list" class="plist"></div>
   <div id="archbox" class="archbox"></div>
   <div id="binbox" class="archbox binbox"></div>
@@ -1095,7 +1126,7 @@ const seed=()=>({
   ]
 });
 
-let S, ui={cat:'all',st:new Set(),q:'',sort:'new',page:'plans'};
+let S, ui={cat:'all',st:new Set(),q:'',sort:'new',page:'plans',who:'',rest:false};
 function migCat(d){if(!d)return d;const O='결혼준비',N='결혼식준비';(Array.isArray(d.plans)?d.plans:Object.values(d.plans||{})).forEach(p=>{if(p&&p.cat===O)p.cat=N});if(d.cat&&Object.prototype.hasOwnProperty.call(d.cat,O)){if(d.cat[N]==null)d.cat[N]=d.cat[O];delete d.cat[O]}return d}
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){} if(!S||typeof S!=='object')S=seed(); migCat(S); S.plans=Array.isArray(S.plans)?S.plans.filter(Boolean):[]; S.cat=(S.cat&&typeof S.cat==='object')?S.cat:{}; S.del=S.del||{}; S.mu=S.mu||0; S.todos=Array.isArray(S.todos)?S.todos.filter(Boolean):[]; S.wish=Array.isArray(S.wish)?S.wish.filter(Boolean):[]; S.bin=binAlive(Array.isArray(S.bin)?S.bin:[]); S.diary=Array.isArray(S.diary)?S.diary.filter(Boolean):[]; S.cmts=Array.isArray(S.cmts)?S.cmts.filter(Boolean):[]}
 /* ===== 사진 따로 저장: 데이터에는 '@아이디'만 두고, 사진은 IndexedDB(이 기기)와 Firebase /imgs(공유)에 한 장씩 ===== */
@@ -1268,7 +1299,7 @@ function renderTop(){
  /* 쓴 돈·예상 포함·납부를 한 줄씩. 예산 대비 %는 예상(없으면 쓴 돈) 줄 이름 옆에 */
  const pctTx=total?` <span id="pct" class="num ${over?'over':''}">${+ppct.toFixed(1)}%</span>`:'';
  const ln=(k,v,p)=>`<div class="bkv"><span>${k}${p?pctTx:''}</span><b>${won(v)}</b></div>`;
- $('usage-desc').innerHTML=ln('쓴 돈',used,pl<=used)+(pl>used?ln('예상 포함',pl,1):'')+(paid?ln('납부',paid,0):'')+(paid&&rest?ln('남은 잔금',rest,0):'');
+ $('usage-desc').innerHTML=ln('쓴 돈',used,pl<=used)+(pl>used?ln('예상 포함',pl,1):'')+(paid?ln('납부',paid,0):'')+(paid&&rest?`<button type="button" class="bkv bkv-btn ${ui.rest?'on':''}" data-rest="1" title="잔금 남은 항목만 보기"><span>남은 잔금 <i aria-hidden="true">›</i></span><b>${won(rest)}</b></button>`:'');
  $('est-desc').previousElementSibling.textContent=over?'예산 초과':'남은 예산';
  $('est-desc').textContent=won(over?pl-total:total-pl);
  $('est-desc').parentElement.classList.toggle('over',over);
@@ -1308,17 +1339,32 @@ function renderNav(){
 
 let animList=true;
 function renderList(){
- const q=ui.q.trim().toLowerCase();
+ const q=ui.q.trim().toLowerCase(), N=names();
  const catOk=c=>ui.cat==='all'||c===ui.cat, stOk=p=>!ui.st.size||ui.st.has(p.status), qOk=p=>!q||((p.name||'')+' '+(p.memo||'')+' '+(p.link||'')).toLowerCase().includes(q);
- let a=S.plans.filter(p=>!p.arch&&!inGrp(p)&&catOk(p.cat)&&stOk(p)&&qOk(p));
- const gs=cmps().filter(g=>catOk(g.cat)&&members(g).some(p=>stOk(p)&&(qOk(p)||g.name.toLowerCase().includes(q)))).sort((x,y)=>(y.t||0)-(x.t||0));
+ const whoOk=p=>!ui.who||p.who===ui.who, restOk=p=>!ui.rest||(+p.fix>0&&(+p.fix)>(+p.dep||0));
+ const basePlans=S.plans.filter(p=>!p.arch&&!inGrp(p)&&catOk(p.cat)&&stOk(p)&&qOk(p)&&restOk(p));
+ const baseGrps=cmps().filter(g=>catOk(g.cat)&&members(g).some(p=>stOk(p)&&restOk(p)&&(qOk(p)||g.name.toLowerCase().includes(q))));
+ const wTotals={both:0,'0':0,'1':0}; let hasWho=false;
+ const addW=p=>{if(p&&p.who&&wTotals[p.who]!==undefined){hasWho=true;wTotals[p.who]+=cost(p);}};
+ basePlans.forEach(addW); baseGrps.forEach(g=>addW(pickOf(g)));
+ let a=basePlans.filter(whoOk);
+ const gs=baseGrps.filter(g=>!ui.who||members(g).some(p=>stOk(p)&&restOk(p)&&whoOk(p)&&(qOk(p)||g.name.toLowerCase().includes(q)))).sort((x,y)=>(y.t||0)-(x.t||0));
+ const restCnt=a.length+gs.length;
+ const wb=$('whobar');
+ if(wb){
+  const wOpts=[['','전체'],['both','공동'],['0',N[0]],['1',N[1]]];
+  const fHtml=`<div class="wfilt" role="group" aria-label="담당 필터">${wOpts.map(([v,l])=>`<button type="button" data-wf="${v}" aria-pressed="${ui.who===v}">${esc(l)}</button>`).join('')}${ui.rest?`<button type="button" class="rchip" data-rest="0">잔금 남음 ${restCnt}건 <span aria-hidden="true">×</span></button>`:''}</div>`;
+  const sParts=[['both','공동'],['0',N[0]],['1',N[1]]].filter(([k])=>wTotals[k]>0).map(([k,l])=>`<span>${esc(l)} <b>${won(wTotals[k])}</b></span>`);
+  wb.innerHTML=fHtml+(hasWho&&sParts.length?`<div class="wsum">${sParts.join('<span aria-hidden="true">·</span>')}</div>`:'');
+ }
  renderArch(catOk); renderBin(catOk);
  if(ui.sort==='cost') a.sort((x,y)=>cost(y)-cost(x));
  else if(ui.sort==='due') a.sort((x,y)=>(x.due||'9').localeCompare(y.due||'9'));
  else if(ui.sort==='pri') a.sort((x,y)=>PRI.indexOf(y.pri||'보통')-PRI.indexOf(x.pri||'보통'));
  else a.sort((x,y)=>(y.t||0)-(x.t||0));
  const sum=a.reduce((t,p)=>t+cost(p),0)+gs.reduce((t,g)=>t+cost(pickOf(g)||{}),0);
- $('sumline').textContent=a.length||gs.length?`${ui.cat==='all'?'전체 계획':lab(ui.cat)} 합계 ${won(sum)}`:'';
+ const wLab=ui.who==='both'?' · 공동':ui.who==='0'?' · '+N[0]:ui.who==='1'?' · '+N[1]:'';
+ $('sumline').textContent=a.length||gs.length?`${ui.cat==='all'?'전체 계획':lab(ui.cat)}${wLab}${ui.rest?' · 잔금 남음':''} 합계 ${won(sum)}`:'';
  if(!a.length&&!gs.length){
   $('list').innerHTML=`<div class="p-6 text-center text-sm font-bold break-keep" style="border:2px dashed rgba(43,37,34,.3);border-radius:16px">조건에 맞는 계획이 없어요.<br>+ 새 계획으로 추가해 보세요.</div>`;
   return;
@@ -1344,7 +1390,7 @@ function whoTag(w){
 }
 function planRow(p){
  const fixed=p.fix>0, c=fixed?p.fix:p.est, memo=(p.memo||'').split('\n')[0].trim();
- const meta=[`<i class="dot" style="--d:${STC[p.status]||'#C4BDB7'}"></i><span>${esc(p.status||'')}</span>`, whoTag(p.who), dueTxt(p), p.pri&&p.pri!=='보통'?`<span class="pri">${p.pri==='긴급'?'!':'★'} ${esc(p.pri)}</span>`:'', memo?`<span class="lmemo">${esc(memo)}</span>`:''].filter(Boolean).join('<span aria-hidden="true">·</span>');
+ const meta=[`<button type="button" class="lst-st" data-pst="${esc(p.id)}" style="--d:${STC[p.status]||'#C4BDB7'}" title="눌러서 다음 상태로 변경">${esc(p.status||'')}</button>`, whoTag(p.who), dueTxt(p), p.pri&&p.pri!=='보통'?`<span class="pri">${p.pri==='긴급'?'!':'★'} ${esc(p.pri)}</span>`:'', memo?`<span class="lmemo">${esc(memo)}</span>`:''].filter(Boolean).join('<span aria-hidden="true">·</span>');
  return `<article class="plan lrow ${p.status==='완료'?'done':''}" data-id="${esc(p.id)}" role="button" tabindex="0" aria-label="${esc(p.name)} 수정">
   <span class="lsw ${CHD[p.cat]||''}" title="${esc(lab(p.cat))}">${p.img?`<img src="${esc(iSrc(p.img))}" alt="">`:(GL[p.cat]||'')}</span>
   <div class="lmid"><div class="lnm">${esc(p.name)}</div><div class="lmt">${meta}</div></div>
@@ -1503,6 +1549,30 @@ document.addEventListener('click', e => {
  if (s) {
      ui.st.has(s.dataset.st) ? ui.st.delete(s.dataset.st) : ui.st.add(s.dataset.st);
      animList = true; renderNav(); renderList();
+     return;
+ }
+ const wf = e.target.closest('[data-wf]');
+ if (wf) {
+     ui.who = wf.dataset.wf;
+     animList = true; renderList();
+     return;
+ }
+ const rf = e.target.closest('[data-rest]');
+ if (rf) {
+     ui.rest = rf.dataset.rest === '0' ? false : !ui.rest;
+     if (ui.rest) ui.page = 'plans';
+     animList = true; render();
+     if (ui.rest && rf.closest('#budget')) scrollToPlans();
+     return;
+ }
+ const pst = e.target.closest('[data-pst]');
+ if (pst) {
+     const p = S.plans.find(y => y.id === pst.dataset.pst);
+     if (p) {
+         const i = ST.indexOf(p.status);
+         p.status = ST[(i + 1) % ST.length];
+         p.u = Date.now(); save(); render();
+     }
      return;
  }
  
@@ -1860,7 +1930,7 @@ function renderCmp(){
   ${!ms.length ? '<div class="cv-empty">비교할 계획이 없어요.<br>+ 업체로 후보를 넣어 보세요.</div>' : `
   <div class="cv-wrap">
    <div class="cv-scroll"><table class="ctab ctab-v">
-   <thead><tr>${ms.map(p => `<th scope="col"><div class="cv-nm cv-tap" data-cedit="name" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${esc(p.name)}</div></th>`).join('')}</tr></thead>
+   <thead><tr>${ms.map((p, idx) => `<th scope="col"><div class="cv-hd"><div class="cv-nm cv-tap" data-cedit="name" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${esc(p.name)}</div>${ms.length > 1 ? `<div class="cv-mvs"><button type="button" class="cv-mv" data-cv="mvL" data-id="${esc(p.id)}" ${idx === 0 ? 'disabled' : ''} aria-label="왼쪽으로 이동" title="왼쪽으로 이동">‹</button><button type="button" class="cv-mv" data-cv="mvR" data-id="${esc(p.id)}" ${idx === ms.length - 1 ? 'disabled' : ''} aria-label="오른쪽으로 이동" title="오른쪽으로 이동">›</button></div>` : ''}</div></th>`).join('')}</tr></thead>
    <tbody>
    ${row(p => `<div class="cv-strow"><button type="button" class="pill sm stp cv-stbtn" data-cv="stnext" data-id="${esc(p.id)}" style="--d:${STC[p.status] || '#C4BDB7'}" title="눌러서 다음 상태로 변경">${esc(p.status)}</button>${whoBtn(p)}</div>`)}
    ${row(p => p.img ? `<div class="cv-imgw"><img class="cv-img" src="${esc(iSrc(p.img))}" alt="" data-cv="zoom" data-id="${esc(p.id)}"><button type="button" class="cv-imgx" data-cv="imgmenu" data-id="${esc(p.id)}" aria-label="사진 변경 또는 삭제">×</button><div class="cv-imgpop hidden" data-imgpop="${esc(p.id)}"><label class="cv-popi">사진 변경<input type="file" accept="image/*" class="hidden" data-cfile="${esc(p.id)}"></label><button type="button" class="cv-popi del" data-cv="imgdel" data-id="${esc(p.id)}">사진 삭제</button></div></div>`
@@ -1983,6 +2053,16 @@ function cmpAct(b){
   const i = W.indexOf(p.who || '');
   p.who = W[(i + 1) % W.length];
   p.u = now; save(); pendingRender = true; renderCmp();
+  return;
+ }
+ if (a === 'mvL' || a === 'mvR') {
+  const ms = members(g).sort((x, y) => (x.t || 0) - (y.t || 0));
+  const i = ms.indexOf(p), j = a === 'mvL' ? i - 1 : i + 1;
+  if (i < 0 || j < 0 || j >= ms.length) return;
+  ms.forEach((x, k) => { if (k > 0 && (x.t || 0) <= (ms[k - 1].t || 0)) x.t = (ms[k - 1].t || 0) + 1; });
+  const tmp = ms[i].t; ms[i].t = ms[j].t; ms[j].t = tmp;
+  ms[i].u = now; ms[j].u = now;
+  save(); pendingRender = true; renderCmp();
   return;
  }
  if (a === 'pmode') {
