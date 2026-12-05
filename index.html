@@ -145,7 +145,8 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .wfilt button[aria-pressed=true][data-wf="1"]{background:#B04A62;border-color:#B04A62;color:#fff}
 .rchip{height:30px;padding:0 10px;border-radius:10px;border:1px solid rgba(176,74,98,.28);background:rgba(176,74,98,.08);color:#B04A62;font:700 12.5px/1 var(--f-body);display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:transform .12s,background-color .15s;white-space:nowrap}
 .rchip:active{transform:scale(.95)}
-.wsum{font-size:12.5px;font-weight:600;color:#6B625C;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.wsum{font-size:12.5px;font-weight:600;color:#6B625C;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(43,37,34,.08)}
+#sumline:empty{display:none}
 .wsum b{font-family:var(--f-num);font-weight:700;color:var(--ink);letter-spacing:-.02em}
 .lst-st{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);line-height:1.35;cursor:pointer;transition:transform .12s,background-color .15s;white-space:nowrap}
 .lst-st::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--d);flex:none}
@@ -253,6 +254,25 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .bkv-btn.on span,.bkv-btn.on b{color:#B04A62}
 .bkv-btn i{font-style:normal;margin-left:2px;color:#9A8F88;font-weight:700}
 .bkv-btn.on i{color:#B04A62}
+.bbar-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;font-size:12.5px;font-weight:600;color:#6B625C}
+.bbar-meta #pct{font-family:var(--f-num);font-weight:700;color:var(--ink)}
+.bbar-meta #pct.over{color:#DC2626}
+.bbar-rest{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.bbar-rest b{font-family:var(--f-num);font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.bbar-rest.over,.bbar-rest.over b{color:#DC2626}
+.bsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.bsum-item{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;background:rgba(43,37,34,.035);min-width:0;text-align:left;border:1px solid transparent}
+.bsum-item.span2{grid-column:1/-1}
+.bsum-item span{font-size:12px;font-weight:600;color:#8A817C;line-height:1.2;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.bsum-item b{font-family:var(--f-num);font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsum-item small{font-family:var(--f-num);font-size:11.5px;font-weight:600;color:#8A817C;letter-spacing:-.02em}
+.bsum-btn{cursor:pointer;transition:transform .12s,background-color .15s,border-color .15s}
+.bsum-btn:hover{background:rgba(43,37,34,.065)}
+.bsum-btn:active{transform:scale(.97)}
+.bsum-btn.on{background:rgba(176,74,98,.09);border-color:rgba(176,74,98,.28)}
+.bsum-btn.on span,.bsum-btn.on b{color:#B04A62}
+.bsum-btn i{font-style:normal;font-weight:700;color:#9A8F88}
+.bsum-btn.on i{color:#B04A62}
 .bkv>b:last-child{font-family:var(--f-num);font-size:17px;letter-spacing:-.03em}.bkv #pct{white-space:nowrap;font-size:13px;color:var(--ink);margin-left:4px}#usage-desc .bkv>b:last-child{font-size:15px}#usage-desc .bkv+.bkv{margin-top:6px}.bkv.over>*,.bkv #pct.over{color:#DC2626}
 .bfoot{grid-column:1/-1;display:flex;justify-content:flex-end;padding:0 24px 20px}
 .cname{display:flex;align-items:center;gap:6px}.cname .ic{width:18px;height:18px}.cdot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(43,37,34,.14)}
@@ -524,7 +544,7 @@ main[data-page=plans]{padding-bottom:96px}
 .pill:active,.tab:active,.sview button:active,#who-btns button:active{transform:scale(.95)}
 .cell:active,.cmpc:active{transform:scale(.98)}
 .und:active{filter:brightness(.7)}
-@media (prefers-reduced-motion:reduce){.vcard,.sbar,.pill,.tab,.cell,.cmpc,.und,.pe-who button,.wfilt button,.rchip,.lst-st,.cv-whobtn,.cv-ptog button,.cv-mv,.cv-lke,.pe-ted,.qclr,.sfind button,.bkv-btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.vcard,.sbar,.pill,.tab,.cell,.cmpc,.und,.pe-who button,.wfilt button,.rchip,.lst-st,.cv-whobtn,.cv-ptog button,.cv-mv,.cv-lke,.pe-ted,.qclr,.sfind button,.bkv-btn,.bsum-btn{transition:none}}
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
  @keyframes fadein{from{opacity:0}to{opacity:1}}
  @keyframes tick{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
@@ -824,8 +844,8 @@ textarea.cv-ed{resize:none;overflow:hidden;min-height:42px}
       </div>
       <div>
         <div class="track mix"><div id="bar" class="mixbar"></div></div>
+        <div class="bbar-meta"><span id="pct"></span><span class="bbar-rest"><span>남은 예산</span><b id="est-desc"></b></span></div>
         <div id="usage-desc"></div>
-        <div class="bkv"><span>남은 예산</span><b id="est-desc"></b></div>
         <div id="over-warn" class="mt-3 text-[13px] font-bold break-keep" style="display:none;color:#DC2626"></div>
       </div>
     </div>
@@ -1304,13 +1324,23 @@ function renderTop(){
  const total=+S.total||0, used=spent(), pl=planned();
  const paid=counted().reduce((a,p)=>a+(p.dep||0),0), rest=counted().reduce((a,p)=>a+(+p.fix>0?Math.max(0,(+p.fix)-(+p.dep||0)):0),0), ppct=total?pl/total*100:0;
  const over=!!total&&pl>total;
- /* 쓴 돈·예상 포함·납부를 한 줄씩. 예산 대비 %는 예상(없으면 쓴 돈) 줄 이름 옆에 */
- const pctTx=total?` <span id="pct" class="num ${over?'over':''}">${+ppct.toFixed(1)}%</span>`:'';
- const ln=(k,v,p)=>`<div class="bkv"><span>${k}${p?pctTx:''}</span><b>${won(v)}</b></div>`;
- $('usage-desc').innerHTML=ln('쓴 돈',used,pl<=used)+(pl>used?ln('예상 포함',pl,1):'')+(paid?ln('납부',paid,0):'')+(paid&&rest?`<button type="button" class="bkv bkv-btn ${ui.rest?'on':''}" data-rest="1" title="잔금 남은 항목만 보기"><span>남은 잔금 <i aria-hidden="true">›</i></span><b>${won(rest)}</b></button>`:'');
+ const pctEl=$('pct');
+ if(pctEl){ pctEl.textContent=total?`${+ppct.toFixed(1)}% 사용`:''; pctEl.classList.toggle('over',over); }
  $('est-desc').previousElementSibling.textContent=over?'예산 초과':'남은 예산';
  $('est-desc').textContent=won(over?pl-total:total-pl);
  $('est-desc').parentElement.classList.toggle('over',over);
+ const cards=[];
+ if(pl>used){
+  cards.push(`<div class="bsum-item"><span>확정 지출</span><b>${won(used)}</b></div>`);
+  cards.push(`<div class="bsum-item"><span>예상 포함</span><b>${won(pl)}</b></div>`);
+ }else{
+  cards.push(`<div class="bsum-item${paid?'':' span2'}"><span>총 지출</span><b>${won(used)}</b></div>`);
+ }
+ if(paid){
+  cards.push(`<div class="bsum-item"><span>납부 완료</span><b>${won(paid)}</b></div>`);
+  if(rest) cards.push(`<button type="button" class="bsum-item bsum-btn ${ui.rest?'on':''}" data-rest="1" title="잔금 남은 항목만 보기"><span>남은 잔금 <i aria-hidden="true">›</i></span><b>${won(rest)}</b></button>`);
+ }
+ $('usage-desc').innerHTML=`<div class="bsum">${cards.join('')}</div>`;
  const SC={'소라':'#D8EAF5','결혼식준비':'#F3DCE4','혼수':'#D9EDE2','신혼여행':'#F8E6C4'};
  const segs=[]; let sum=0;
  CATS.forEach(c=>{const f=spent(c), e=Math.max(0,planned(c)-f); if(f>0){segs.push([f,SC[c],0]);sum+=f} if(e>0){segs.push([e,SC[c],1]);sum+=e}});
@@ -1372,7 +1402,8 @@ function renderList(){
  else a.sort((x,y)=>(y.t||0)-(x.t||0));
  const sum=a.reduce((t,p)=>t+cost(p),0)+gs.reduce((t,g)=>t+cost(pickOf(g)||{}),0);
  const wLab=ui.who==='both'?' · 공동':ui.who==='0'?' · '+N[0]:ui.who==='1'?' · '+N[1]:'';
- $('sumline').textContent=a.length||gs.length?`${ui.cat==='all'?'전체 계획':lab(ui.cat)}${wLab}${ui.rest?' · 잔금 남음':''} 합계 ${won(sum)}`:'';
+ const showSum=ui.cat!=='all'||ui.who||ui.rest||ui.st.size||q;
+ $('sumline').textContent=(showSum&&(a.length||gs.length))?`${ui.cat==='all'?'선택 항목':lab(ui.cat)}${wLab}${ui.rest?' · 잔금 남음':''} 합계 ${won(sum)}`:'';
  if(!a.length&&!gs.length){
   const filtered=!!(q||ui.st.size||ui.who||ui.rest);
   $('list').innerHTML=`<div class="p-6 text-center text-sm font-bold break-keep" style="border:2px dashed rgba(43,37,34,.3);border-radius:16px">${filtered?'조건에 맞는 계획이 없어요.<div class="mt-3"><button type="button" class="pill sm" data-freset="1">필터 초기화</button></div>':'등록된 계획이 없어요.<br>+ 새 계획으로 추가해 보세요.'}</div>`;
@@ -1561,6 +1592,7 @@ document.addEventListener('click', e => {
  const s = e.target.closest('[data-st]');
  if (s) {
      ui.st.has(s.dataset.st) ? ui.st.delete(s.dataset.st) : ui.st.add(s.dataset.st);
+     if (ui.st.size >= ST.length) ui.st.clear();
      animList = true; renderNav(); renderList();
      return;
  }
