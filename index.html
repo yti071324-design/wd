@@ -1305,13 +1305,13 @@ function fitTotal(){
  const val=el.value, hasVal=!!val.trim(), txt=hasVal?val:'0';
  const c=fitTotal.c||(fitTotal.c=document.createElement('canvas').getContext('2d'));
  const f0=44; c.font=`700 ${f0}px "Plus Jakarta Sans", "Pretendard Variable", "Noto Sans KR", sans-serif`;
- const wn=c.measureText(txt).width-txt.length*0.045*f0;
- const wu=hasVal?f0*0.64+4:0;
- const avail=Math.max(80,box.clientWidth-8);
- const f=Math.max(20,Math.min(f0,f0*avail/Math.max(wn+wu,1)));
+ const wn=c.measureText(txt).width-txt.length*0.02*f0+10;
+ const wu=hasVal?f0*0.68+6:0;
+ const avail=Math.max(80,box.clientWidth-6);
+ const f=Math.max(18,Math.min(f0,f0*avail/Math.max(wn+wu,1)));
  box.style.setProperty('--mfs',f.toFixed(1)+'px');
  if(unit) unit.style.display=hasVal?'':'none';
- el.style.width=hasVal?Math.max(24,Math.min(avail-f*0.64-4,Math.ceil(wn*(f/f0)+6)))+'px':'100%';
+ el.style.width=hasVal?Math.max(28,Math.min(avail-f*0.68-4,Math.ceil(wn*(f/f0)+4)))+'px':'100%';
 }
 function fitCells(){
  document.querySelectorAll('.camt').forEach(el=>{
@@ -1325,19 +1325,13 @@ function renderTop(){
  const paid=counted().reduce((a,p)=>a+(p.dep||0),0), rest=counted().reduce((a,p)=>a+(+p.fix>0?Math.max(0,(+p.fix)-(+p.dep||0)):0),0), ppct=total?pl/total*100:0;
  const over=!!total&&pl>total;
  const pctEl=$('pct');
- if(pctEl){ pctEl.textContent=total?`${+ppct.toFixed(1)}% 사용`:''; pctEl.classList.toggle('over',over); }
+ if(pctEl){ pctEl.textContent=total?`${+ppct.toFixed(1)}%`:''; pctEl.classList.toggle('over',over); }
  $('est-desc').previousElementSibling.textContent=over?'예산 초과':'남은 예산';
  $('est-desc').textContent=won(over?pl-total:total-pl);
  $('est-desc').parentElement.classList.toggle('over',over);
- const cards=[];
- if(pl>used){
-  cards.push(`<div class="bsum-item"><span>확정 지출</span><b>${won(used)}</b></div>`);
-  cards.push(`<div class="bsum-item"><span>예상 포함</span><b>${won(pl)}</b></div>`);
- }else{
-  cards.push(`<div class="bsum-item${paid?'':' span2'}"><span>총 지출</span><b>${won(used)}</b></div>`);
- }
+ const cards=[`<div class="bsum-item span2"><span>예상 지출</span><b>${won(pl)}</b></div>`];
  if(paid){
-  cards.push(`<div class="bsum-item"><span>납부 완료</span><b>${won(paid)}</b></div>`);
+  cards.push(`<div class="bsum-item${rest?'':' span2'}"><span>납부 완료</span><b>${won(paid)}</b></div>`);
   if(rest) cards.push(`<button type="button" class="bsum-item bsum-btn ${ui.rest?'on':''}" data-rest="1" title="잔금 남은 항목만 보기"><span>남은 잔금 <i aria-hidden="true">›</i></span><b>${won(rest)}</b></button>`);
  }
  $('usage-desc').innerHTML=`<div class="bsum">${cards.join('')}</div>`;
@@ -1380,20 +1374,13 @@ function renderList(){
  const q=ui.q.trim().toLowerCase(), N=names();
  const catOk=c=>ui.cat==='all'||c===ui.cat, stOk=p=>!ui.st.size||ui.st.has(p.status), qOk=p=>!q||((p.name||'')+' '+(p.memo||'')+' '+(p.link||'')).toLowerCase().includes(q);
  const whoOk=p=>!ui.who||p.who===ui.who, restOk=p=>!ui.rest||(+p.fix>0&&(+p.fix)>(+p.dep||0));
- const basePlans=S.plans.filter(p=>!p.arch&&!inGrp(p)&&catOk(p.cat)&&stOk(p)&&qOk(p)&&restOk(p));
- const baseGrps=cmps().filter(g=>catOk(g.cat)&&members(g).some(p=>stOk(p)&&restOk(p)&&(qOk(p)||g.name.toLowerCase().includes(q))));
- const wTotals={both:0,'0':0,'1':0}; let hasWho=false;
- const addW=p=>{if(p&&p.who&&wTotals[p.who]!==undefined){hasWho=true;wTotals[p.who]+=cost(p);}};
- basePlans.forEach(addW); baseGrps.forEach(g=>addW(pickOf(g)));
- let a=basePlans.filter(whoOk);
- const gs=baseGrps.filter(g=>!ui.who||members(g).some(p=>stOk(p)&&restOk(p)&&whoOk(p)&&(qOk(p)||g.name.toLowerCase().includes(q)))).sort((x,y)=>(y.t||0)-(x.t||0));
+ let a=S.plans.filter(p=>!p.arch&&!inGrp(p)&&catOk(p.cat)&&stOk(p)&&qOk(p)&&restOk(p)&&whoOk(p));
+ const gs=cmps().filter(g=>catOk(g.cat)&&members(g).some(p=>stOk(p)&&restOk(p)&&whoOk(p)&&(qOk(p)||g.name.toLowerCase().includes(q)))).sort((x,y)=>(y.t||0)-(x.t||0));
  const restCnt=a.length+gs.length;
  const wb=$('whobar');
  if(wb){
   const wOpts=[['','전체'],['both','공동'],['0',N[0]],['1',N[1]]];
-  const fHtml=`<div class="wfilt" role="group" aria-label="담당 필터">${wOpts.map(([v,l])=>`<button type="button" data-wf="${v}" aria-pressed="${ui.who===v}">${esc(l)}</button>`).join('')}${ui.rest?`<button type="button" class="rchip" data-rest="0">잔금 남음 ${restCnt}건 <span aria-hidden="true">×</span></button>`:''}</div>`;
-  const sParts=[['both','공동'],['0',N[0]],['1',N[1]]].filter(([k])=>wTotals[k]>0).map(([k,l])=>`<span>${esc(l)} <b>${won(wTotals[k])}</b></span>`);
-  wb.innerHTML=fHtml+(hasWho&&sParts.length?`<div class="wsum">${sParts.join('<span aria-hidden="true">·</span>')}</div>`:'');
+  wb.innerHTML=`<div class="wfilt" role="group" aria-label="담당 필터">${wOpts.map(([v,l])=>`<button type="button" data-wf="${v}" aria-pressed="${ui.who===v}">${esc(l)}</button>`).join('')}${ui.rest?`<button type="button" class="rchip" data-rest="0">잔금 남음 ${restCnt}건 <span aria-hidden="true">×</span></button>`:''}</div>`;
  }
  renderArch(catOk); renderBin(catOk);
  if(ui.sort==='cost') a.sort((x,y)=>cost(y)-cost(x));
@@ -1410,7 +1397,7 @@ function renderList(){
   return;
  }
  const doAnim=animList; animList=false;
- const sec=(lab,n,rows,i)=>`<section class="lgrp ${doAnim?'rise':''}" style="--i:${i}">${gs.length&&a.length?`<div class="lsec"><span>${lab} ${n}</span></div>`:''}<div class="card lcard">${rows}</div></section>`;
+ const sec=(lab,n,rows,i)=>`<section class="lgrp ${doAnim?'rise':''}" style="--i:${i}">${gs.length&&a.length?`<div class="lsec"><span>${lab}</span></div>`:''}<div class="card lcard">${rows}</div></section>`;
  $('list').innerHTML=(gs.length?sec('비교 중',gs.length,gs.map(cmpRow).join(''),0):'')+(a.length?sec('계획',a.length,a.map(planRow).join(''),1):'');
 }
 function dueTxt(p){
