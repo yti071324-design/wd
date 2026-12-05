@@ -395,7 +395,7 @@ main>nav{position:sticky;top:var(--hh,64px);z-index:39}
 .cmadd input{border:1px solid rgba(43,37,34,.16);border-radius:12px;padding:9px 12px;font:600 16px var(--f-body);background:#fff;outline:0;min-width:0}.cmadd input:focus{border-color:var(--ink)}
 .ann{margin:0 0 16px;padding:18px 20px;min-width:0}
 .ann-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.ann-days{font-family:var(--f-num);font-weight:800;font-size:34px;letter-spacing:-.015em;font-variant-numeric:tabular-nums;line-height:1.05}
+.ann-days{font-family:var(--f-num);font-weight:800;font-size:34px;letter-spacing:-.035em;line-height:1.05}
 .ann-since{font-size:13px;font-weight:600;color:#6B625C;margin-top:6px}
 .ann-edit{font-size:13px;color:#6B625C;flex-shrink:0}
 .ann-up{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);display:grid;gap:8px}
@@ -447,7 +447,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .sview button{border-radius:9px;padding:7px 16px;font-size:13px;font-weight:700;color:#5B504B}
 /* 배경 사진 위에 바로 놓인 글씨: 크림 테두리 빛으로 읽히게 */
 /* 사진 배경일 때만: 글자 바로 옆은 얇고 진하게(1px), 퍼지는 빛은 바깥쪽에만 둬서 글자 가장자리가 뭉개지지 않게 */
-body.hasbg :is(.who-l,.who-e,#sumline,#st-sub,#sync-txt,main h2.disp,.hero .und){text-shadow:0 0 1px var(--canvas),0 0 1px var(--canvas),0 0 1px var(--canvas),0 0 6px var(--canvas),0 0 12px var(--canvas)}
+body.hasbg :is(.who-l,.who-e,.wish-h,#sumline,#sync-txt,main h2.disp,.hero .und){text-shadow:0 0 1px var(--canvas),0 0 1px var(--canvas),0 0 1px var(--canvas),0 0 6px var(--canvas),0 0 12px var(--canvas)}
 body.hasbg .hero .h1{text-shadow:0 0 .02em var(--canvas),0 0 .02em var(--canvas),0 0 .02em var(--canvas),0 0 .2em var(--canvas),0 0 .35em var(--canvas)}
 .sview button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(43,37,34,.15)}
 .scal{padding:16px 14px 14px;min-width:0}
@@ -476,6 +476,8 @@ body.hasbg .hero .h1{text-shadow:0 0 .02em var(--canvas),0 0 .02em var(--canvas)
 .cal-an i .ic{width:12px;height:12px;stroke-width:2.4}
 .cal-d:hover{filter:brightness(.97)}
 .cal-sum{margin-top:12px;font-size:12.5px;font-weight:600;color:#6B625C;display:grid;gap:4px}
+.cal-sum:empty{display:none}
+.wish-h{margin:2px 4px 8px;color:var(--ink)}
 .cal-sum b{color:var(--ink)}
 @media (min-width:1000px){.cal-d{aspect-ratio:auto;height:84px}}
 @media (min-width:640px){.cal-d{font-size:13px;padding:7px}.cal-d .an{width:22px;height:22px;right:5px;top:5px}.cal-d .an .ic{width:13px;height:13px}}
@@ -765,7 +767,7 @@ textarea.cv-ed{resize:none;overflow:hidden;min-height:42px}
 
 <section id="story" data-pg="story" class="wrap pb-14 pt-4">
   <div class="flex justify-between items-start mb-5">
-    <div><h2 class="disp text-[30px] leading-none pt-2">일기장</h2><div id="st-sub" class="text-[13px] font-bold mt-3"></div></div>
+    <div><h2 class="disp text-[30px] leading-none pt-2">일기장</h2><div id="who" class="who" style="margin:12px 0 0"><span id="who-btns" class="who-btns"></span></div></div>
     <button id="st-add" class="btn flex items-center gap-2 px-4 h-11 text-[15px] shrink-0" style="background:var(--ink);color:#fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>새 일기</button>
   </div>
   <div class="scols"><div class="sside">
@@ -790,17 +792,7 @@ textarea.cv-ed{resize:none;overflow:hidden;min-height:42px}
       <div class="flex gap-2 justify-end"><button id="an-cancel" type="button" class="btn c-cream h-11 px-4 text-[15px]">취소</button><button id="an-save" type="button" class="btn h-11 px-5 text-[15px]" style="background:var(--ink);color:#fff">저장</button></div>
     </div>
   </div>
-  <div id="who" class="who">
-    <span id="who-btns" class="who-btns"></span>
-    <button id="who-edit" type="button" class="und who-e">이름 바꾸기</button>
-  </div>
-  <div id="who-form" class="who-form hidden">
-    <input id="who-n0" class="fld" maxlength="8" aria-label="첫 번째 이름">
-    <input id="who-n1" class="fld" maxlength="8" aria-label="두 번째 이름">
-    <button id="who-save" type="button" class="btn h-[46px] px-4 text-[14px]" style="background:var(--ink);color:#fff">저장</button>
-    <button id="who-cancel" type="button" class="btn c-cream h-[46px] px-3 text-[14px]">취소</button>
-    <p class="who-hint">바꾸면 지금까지 남긴 댓글·하트의 이름도 함께 바뀌고, 상대방 화면에도 적용돼요.</p>
-  </div>
+  <div class="lsec wish-h"><span>위시리스트</span></div>
   <div id="wish" class="card wish">
     <div class="wh"><span id="wi-count" hidden></span><button id="wi-dtog" type="button" class="und wdt hidden"></button></div>
     <ul id="wi-list" class="wlist"></ul>
@@ -2677,7 +2669,7 @@ function renderCal(D){
  }
  $('cal-grid').innerHTML=h;
  const n=Object.values(by).reduce((a,x)=>a+x.length,0), al=Object.keys(AN).sort((a,b)=>a-b).flatMap(d=>AN[d].map(x=>`<span class="cal-an"><i style="background:${AB(x.t)}">${AIC(x.t)}</i>${m+1}.${d} ${esc(x.n)}</span>`));
- $('cal-sum').innerHTML=`<span>이번 달 일기 <b>${n}개</b>${n?'':' — 날짜를 눌러 그날의 일기를 남겨 보세요.'}</span>`+al.join('');
+ $('cal-sum').innerHTML=al.join('');
 }
 $('cal-prev').onclick=()=>{calM--; if(calM<0){calM=11;calY--} renderCal(S.diary)};
 $('cal-next').onclick=()=>{calM++; if(calM>11){calM=0;calY++} renderCal(S.diary)};
@@ -2703,21 +2695,7 @@ function needMe(){
  w.scrollIntoView({block:'center',behavior:'smooth'});
 }
 $('who-btns').addEventListener('click',e=>{const b=e.target.closest('[data-me]'); if(!b)return; try{localStorage.setItem('to-in-one-me2',b.dataset.me)}catch(x){} seenS=null; visitNew=null; renderStory(); toast(`${names()[+b.dataset.me]}(으)로 댓글과 하트를 남겨요.`)});
-$('who-edit').onclick=()=>{const N=names(); $('who-n0').value=N[0]; $('who-n1').value=N[1]; $('who-form').classList.toggle('hidden'); if(!$('who-form').classList.contains('hidden'))$('who-n0').focus()};
-$('who-cancel').onclick=()=>$('who-form').classList.add('hidden');
-$('who-save').onclick=()=>{
- const O=names(), N=[$('who-n0').value.trim(),$('who-n1').value.trim()];
- if(!N[0]||!N[1]){toast('두 사람 이름을 모두 적어 주세요.');return}
- if(N[0]===N[1]){toast('두 이름이 같아요. 다르게 적어 주세요.');return}
- const now=Date.now();
- const rmap=new Map();
- [0,1].forEach(i=>{if(O[i]!==N[i])rmap.set(O[i],N[i])});
- if(rmap.size){
-  S.cmts.forEach(c=>{if(rmap.has(c.by)){c.by=rmap.get(c.by);c.u=now}});
-  S.diary.forEach(e=>{if(!e.hearts)return; let ch=false; const nh={}; Object.entries(e.hearts).forEach(([k,v])=>{if(rmap.has(k)){nh[rmap.get(k)]=v;ch=true}else nh[k]=v}); if(ch){e.hearts=nh;e.u=now}});
- }
- S.names=N; S.nmu=now; save(); $('who-form').classList.add('hidden'); renderStory(); toast('이름을 바꿨어요.');
-};
+
 /* ===== 새 소식: 상대가 남긴 일기·댓글·하트를 '본 적 있는지' 이 기기에 기억 ===== */
 var SEENK='to-in-one-seen3', seenS=null, visitNew=null, newsToasted=0;
 function newsKeys(){
@@ -2792,7 +2770,6 @@ function renderStory(){
  const t=new Date(), md=(t.getMonth()+1)+'-'+t.getDate();
  const ago=D.find(e=>{if(!e.date)return false;const d=new Date(e.date+'T00:00:00');return !isNaN(d)&&d.getFullYear()<t.getFullYear()&&(d.getMonth()+1)+'-'+d.getDate()===md});
  renderWho(); renderAnn(); renderWish();
- $('st-sub').textContent=D.length?`사진 ${D.reduce((a,e)=>a+imgsOf(e).length,0)}장`+(ago?` · ${t.getFullYear()-+ago.date.slice(0,4)}년 전 오늘, "${ago.title||'우리의 하루'}"`:''):'둘만의 하루를 사진과 함께 남겨 보세요.';
  let mon='',h='',i=0;
  if(qt.length)h=F.length?`<div class="sres">"${esc((sQ||'').trim())}" 일기 <b>${F.length}</b>개</div>`:`<div class="p-6 text-center text-sm font-bold break-keep" style="grid-column:1/-1;border:2px dashed rgba(43,37,34,.3);border-radius:16px">"${esc((sQ||'').trim())}"에 맞는 일기가 없어요.<br>다른 말로 찾아보세요.</div>`;
  else if(!D.length)h='<div class="p-6 text-center text-sm font-bold break-keep" style="grid-column:1/-1;border:2px dashed rgba(43,37,34,.3);border-radius:16px;background:rgba(255,255,255,.8)">아직 기록이 없어요.<br>+ 새 일기로 첫 사진을 남겨 보세요.</div>';
