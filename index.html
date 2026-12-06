@@ -75,9 +75,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible,tex
 .cell{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 14px 16px;text-align:left;min-width:0;border-radius:12px;transition:box-shadow .18s,transform .12s}.cell.on{box-shadow:inset 0 0 0 var(--hl2) var(--ink)}
 .cname{font-weight:700;font-size:15px}
 .camt{white-space:nowrap;line-height:1.1}.camt.over{color:#dc2626}
-.cmeta{display:flex;justify-content:space-between;align-items:baseline;gap:6px;width:100%;font-size:12px;font-weight:600;color:#6B625C}
-.cmeta b{font-family:var(--f-num);font-weight:700;color:var(--ink);flex:none}
-.cmeta.over,.cmeta.over b{color:#DC2626}
+.cmeta{display:block;width:100%;font-size:12px;font-weight:600;color:#6B625C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta.over{color:#DC2626;font-weight:700}
 .chead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 0}
 .rule{border:0;border-top:1px solid var(--line);margin:0}
 .ttl{font-family:var(--f-num);font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.03em;word-break:keep-all}
@@ -276,7 +275,7 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .bsum-btn.on i{color:#B04A62}
 .bkv>b:last-child{font-family:var(--f-num);font-size:17px;letter-spacing:-.03em}.bkv #pct{white-space:nowrap;font-size:13px;color:var(--ink);margin-left:4px}#usage-desc .bkv>b:last-child{font-size:15px}#usage-desc .bkv+.bkv{margin-top:6px}.bkv.over>*,.bkv #pct.over{color:#DC2626}
 .bfoot{grid-column:1/-1;display:flex;justify-content:flex-end;padding:0 24px 20px}
-.cname{display:flex;align-items:center;gap:6px}.cname .ic{width:18px;height:18px}.cdot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(43,37,34,.14)}
+.cname{display:flex;align-items:center;gap:5px;width:100%;min-width:0}.cname .ic{width:18px;height:18px;flex:none}.cdot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(43,37,34,.14)}.cpct{margin-left:auto;font-family:var(--f-num);font-size:12px;font-weight:700;color:var(--ink);flex:none}.cpct.over{color:#DC2626}
 .wday{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;margin:0 0 16px;border-radius:12px;background:#fff;border:1px solid #D9D5D0;font-size:14px;font-weight:700;cursor:pointer}
 .wday .ic{width:16px;height:16px}.wday #dday{font-size:14px;letter-spacing:-.02em}
 .wday input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -341,7 +340,7 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
  .pside .cell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;padding:11px 14px;border-radius:12px}
  .pside .cname{font-size:14px}
  .pside .camt{font-size:15px!important}
- .pside .cmeta{display:none}
+ .pside .cmeta,.pside .cpct{display:none}
  .pside .cbar{grid-column:1/-1;height:4px;margin-top:8px}
  .pside .bfoot{padding:12px 22px 22px;justify-content:flex-start}
  #plans{padding-top:0}
@@ -1351,10 +1350,11 @@ function renderTop(){
  fitTotal();
  $('grid').innerHTML=CATS.map((c,i)=>{
   const f=spent(c), t=planned(c), e=Math.max(0,t-f), b=S.cat[c]||0, over=b>0&&t>b, al=won(t).length;
-  const meta=!b?'<span>예산 미설정</span>':over?`<span>초과 ${won(t-b)}</span><b>${Math.round(t/b*100)}%</b>`:`<span>예산 ${won(b)}</span><b>${Math.round(t/b*100)}%</b>`;
+  const pct=b?`<b class="cpct ${over?'over':''}">${Math.round(t/b*100)}%</b>`:'';
+  const meta=!b?'예산 미설정':over?`초과 ${won(t-b)}`:`예산 ${won(b)}`;
   const sc=b?Math.max(b,t):1;
   return `<button data-cat="${c}" class="cell tile-${i} ${ui.cat===c?'on':''}">
-  <span class="cname"><i class="cdot" style="background:${SC[c]}" aria-hidden="true"></i>${GL[c]} ${lab(c)}</span>
+  <span class="cname"><i class="cdot" style="background:${SC[c]}" aria-hidden="true"></i>${GL[c]} <span class="truncate">${lab(c)}</span>${pct}</span>
   <span class="num camt ${over?'over':''}" style="font-size:${(innerWidth>=1000?[30,27,23]:[22,20,17])[al<=10?0:al<=12?1:2]}px">${won(t)}</span>
   <span class="cmeta ${over?'over':''}">${meta}</span>
   ${b?`<span class="cbar ${over?'cover':''}" aria-hidden="true"><i style="width:${(f/sc*100).toFixed(1)}%"></i><i class="est" style="width:${(e/sc*100).toFixed(1)}%"></i></span>`:''}</button>`;
@@ -1476,10 +1476,11 @@ const fmtDate=iso=>{if(!iso)return '';const d=new Date(iso+'T00:00:00');if(isNaN
 /* 하단 합계 바 */
 function sbarHTML(label,b,pl){const left=b-pl,raw=b?Math.round(pl/b*100):0,pc=b?Math.min(100,pl/b*100):0;
  return `<div class="sb-t"><span>${label}</span><b${left<0?' style="color:#DC2626"':''}>${raw}%</b></div><div class="sb-v ${left<0?'over':''}">${left<0?won(-left)+' 초과':'남은 예산 '+won(left)}</div><div class="sb-bar"><i style="width:${pc.toFixed(1)}%${left<0?';background:#DC2626':''}"></i></div>`}
+function sbarPast(){const bud=$('budget');if(ui.cat==='all'&&bud&&bud.offsetParent)return bud.getBoundingClientRect().bottom<72;return window.scrollY>260;}
 function renderSbar(){const el=$('sbar'); if(!el)return;
  const c=ui.cat, b=c==='all'?(+S.total||0):(+(S.cat||{})[c]||0);
  el.dataset.on=ui.page==='plans'&&b>0?'1':''; if(el.dataset.on)el.innerHTML=sbarHTML(c==='all'?'전체':lab(c),b,planned(c==='all'?null:c));
- el.classList.toggle('show',!!el.dataset.on&&window.scrollY>260);}
+ el.classList.toggle('show',!!el.dataset.on&&sbarPast());}
 function render(){document.querySelector('main').dataset.page=ui.page;document.querySelector('main').dataset.view=ui.cat;if(ui.page==='story')renderStory(); else newsTick();krUpdateAll();renderBg();renderVerse();renderTop();renderNav();renderList();renderSbar()}
 function scrollToId(id) {
     requestAnimationFrame(() => {
@@ -2384,7 +2385,7 @@ krUpdateAll();
   tk=false;
   const past=window.scrollY>260;
   fab.classList.toggle('show',past);
-  const sb=$('sbar'); if(sb)sb.classList.toggle('show',past&&!!sb.dataset.on);
+  const sb=$('sbar'); if(sb)sb.classList.toggle('show',sbarPast()&&!!sb.dataset.on);
   fab.setAttribute('aria-hidden',past?'false':'true');
   fab.tabIndex=past?0:-1;
  }
