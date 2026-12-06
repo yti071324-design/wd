@@ -662,8 +662,11 @@ body.lk main,body.lk #fab,body.lk #toast{display:none!important}
 .ctab tfoot td{border:0!important;background:transparent!important;box-shadow:none!important;padding-top:12px;padding-bottom:4px}
 .ctab .fv{background:var(--bud)}
 .cv-imgw{position:relative}
-.cv-img{display:block;width:100%;height:84px;object-fit:cover;border-radius:12px;background:var(--canvas);cursor:zoom-in}
-.cv-imgx{position:absolute;right:0;top:0;width:36px;height:36px;border:0;background:transparent;color:#fff;font:700 20px/1 var(--f-body);display:grid;place-items:center;text-shadow:0 1px 4px rgba(0,0,0,.78);cursor:pointer}
+.cv-img{display:block;width:100%;height:110px;object-fit:contain;border-radius:12px;background:rgba(43,37,34,.03);cursor:zoom-in}
+@media (min-width:720px){.cv-img{height:180px}}
+.cv-imgx{position:absolute;right:6px;top:6px;width:26px;height:26px;border:0;border-radius:8px;background:rgba(43,37,34,.55);color:#fff;font:700 16px/1 var(--f-body);display:grid;place-items:center;cursor:pointer;transition:transform .12s,background-color .15s}
+.cv-imgx::after{content:'';position:absolute;inset:-6px}
+.cv-imgx:active{transform:scale(.92)}
 .cv-imgpop{position:absolute;right:4px;top:30px;z-index:10;min-width:94px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 26px rgba(43,37,34,.2);padding:4px;display:flex;flex-direction:column;gap:2px}
 .cv-imgpop.hidden{display:none}
 .cv-popi{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;font:700 13px/1.2 var(--f-body);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -1980,8 +1983,8 @@ function renderCmp(){
  v.innerHTML = `<div class="cv-h">
    <button data-close class="btn c-cream w-9 h-9 grid place-items-center shrink-0" aria-label="비교표 닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
    <div class="min-w-0 flex-1"><div style="font-size:13px;font-weight:600;color:var(--sub)">${esc(lab(g.cat))}</div><div class="font-extrabold truncate" style="font-size:20px;line-height:1.25">${esc(g.name)}</div></div>
-   <button type="button" class="pill sm" data-cv="set">설정</button><button type="button" class="pill sm on" data-cv="add">+ 업체</button></div>
-  ${!ms.length ? '<div class="cv-empty">비교할 계획이 없어요.<br>+ 업체로 후보를 넣어 보세요.</div>' : `
+   <button type="button" class="pill sm" data-cv="set">설정</button><button type="button" class="pill sm on" data-cv="add">+ 계획</button></div>
+  ${!ms.length ? '<div class="cv-empty">비교할 계획이 없어요.<br>+ 계획으로 후보를 넣어 보세요.</div>' : `
   <div class="cv-wrap">
    <div class="cv-scroll"><table class="ctab ctab-v">
    <thead><tr>${ms.map((p, idx) => `<th scope="col"><div class="cv-hd"><div class="cv-nm cv-tap" data-cedit="name" data-id="${esc(p.id)}" role="button" tabindex="0" title="눌러서 수정">${esc(p.name)}</div>${ms.length > 1 ? `<div class="cv-mvs"><button type="button" class="cv-mv" data-cv="mvL" data-id="${esc(p.id)}" ${idx === 0 ? 'disabled' : ''} aria-label="왼쪽으로 이동" title="왼쪽으로 이동">‹</button><button type="button" class="cv-mv" data-cv="mvR" data-id="${esc(p.id)}" ${idx === ms.length - 1 ? 'disabled' : ''} aria-label="오른쪽으로 이동" title="오른쪽으로 이동">›</button></div>` : ''}</div></th>`).join('')}</tr></thead>
