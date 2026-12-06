@@ -276,6 +276,7 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .bkv>b:last-child{font-family:var(--f-num);font-size:17px;letter-spacing:-.03em}.bkv #pct{white-space:nowrap;font-size:13px;color:var(--ink);margin-left:4px}#usage-desc .bkv>b:last-child{font-size:15px}#usage-desc .bkv+.bkv{margin-top:6px}.bkv.over>*,.bkv #pct.over{color:#DC2626}
 .bfoot{grid-column:1/-1;display:flex;justify-content:flex-end;padding:0 24px 20px}
 .cname{display:flex;align-items:center;gap:5px;width:100%;min-width:0}.cname .ic{width:18px;height:18px;flex:none}.cdot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(43,37,34,.14)}.cpct{margin-left:auto;font-family:var(--f-num);font-size:12px;font-weight:700;color:var(--ink);flex:none}.cpct.over{color:#DC2626}
+@media (max-width:999px){.cname{font-size:14px;gap:4px}.cname .ic{width:16px;height:16px}.cpct{font-size:11.5px}}
 .wday{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;margin:0 0 16px;border-radius:12px;background:#fff;border:1px solid #D9D5D0;font-size:14px;font-weight:700;cursor:pointer}
 .wday .ic{width:16px;height:16px}.wday #dday{font-size:14px;letter-spacing:-.02em}
 .wday input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -1480,7 +1481,7 @@ function sbarPast(){const bud=$('budget');if(ui.cat==='all'&&bud&&bud.offsetPare
 function renderSbar(){const el=$('sbar'); if(!el)return;
  const c=ui.cat, b=c==='all'?(+S.total||0):(+(S.cat||{})[c]||0);
  el.dataset.on=ui.page==='plans'&&b>0?'1':''; if(el.dataset.on)el.innerHTML=sbarHTML(c==='all'?'전체':lab(c),b,planned(c==='all'?null:c));
- el.classList.toggle('show',!!el.dataset.on&&sbarPast());}
+ el.classList.toggle('show',!!el.dataset.on&&sbarPast()); if(typeof updFab==='function')updFab();}
 function render(){document.querySelector('main').dataset.page=ui.page;document.querySelector('main').dataset.view=ui.cat;if(ui.page==='story')renderStory(); else newsTick();krUpdateAll();renderBg();renderVerse();renderTop();renderNav();renderList();renderSbar()}
 function scrollToId(id) {
     requestAnimationFrame(() => {
@@ -2257,9 +2258,8 @@ $('alloc-open').onclick = () => {
 };
 function allocRest(){
     const sum = [...document.querySelectorAll('[data-a]')].reduce((a,i) => a + amtNum(i.value), 0);
-    const t = S.total, d = t - sum;
-    $('alloc-rest').textContent = `배정 합계 ${won(sum)} · ${d>=0?'미배정 '+won(d):'총 예산 초과 '+won(-d)}`;
-    $('alloc-rest').style.color = d<0 ? '#dc2626' : '';
+    const t = S.total, d = t - sum, over = d < 0;
+    $('alloc-rest').innerHTML = `<div class="bsum" style="margin-top:0"><div class="bsum-item"><span>배정 합계</span><b>${won(sum)}</b></div><div class="bsum-item"${over?' style="background:rgba(220,38,38,.07)"':''}><span${over?' style="color:#DC2626"':''}>${over?'총 예산 초과':'미배정'}</span><b${over?' style="color:#DC2626"':''}>${won(Math.abs(d))}</b></div></div>`;
 }
 $('alloc-fields').addEventListener('input', e => { if(e.target.dataset.a){ if(!/[억만천백]/.test(e.target.value)) e.target.value=/\d/.test(e.target.value)?num(e.target.value).toLocaleString('ko-KR'):''; allocRest(); }});
 $('alloc-fields').addEventListener('focusout', e => { if(e.target.dataset.a){ e.target.value=amtNum(e.target.value).toLocaleString('ko-KR'); allocRest(); }});
@@ -2379,16 +2379,19 @@ document.querySelectorAll('input.cost').forEach(i=>{i.insertAdjacentHTML('aftere
 $('total').closest('.money').insertAdjacentHTML('afterend','<div id="total-kr" class="kr"></div>');
 $('total').addEventListener('input',()=>{krUpdateAll();fitTotal();});
 krUpdateAll();
+let updFab=()=>{};
 (function(){
  const fab=$('fab'),addBtn=$('add');let tk=false;
  function upd(){
   tk=false;
-  const past=window.scrollY>260;
+  const btn=ui.page==='story'?$('st-add'):addBtn;
+  const past=btn&&btn.offsetParent?btn.getBoundingClientRect().bottom<68:window.scrollY>260;
   fab.classList.toggle('show',past);
   const sb=$('sbar'); if(sb)sb.classList.toggle('show',sbarPast()&&!!sb.dataset.on);
   fab.setAttribute('aria-hidden',past?'false':'true');
   fab.tabIndex=past?0:-1;
  }
+ updFab=upd;
  const req=()=>{if(!tk){tk=true;requestAnimationFrame(upd)}};
  window.addEventListener('scroll',req,{passive:true});
  window.addEventListener('resize',req);
