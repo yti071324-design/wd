@@ -603,6 +603,7 @@ main[data-page=plans]{padding-bottom:96px}
 .pres li button small{display:block;font-weight:500;font-size:13px;color:#6B625C}
 .pres li.pm{padding:10px 14px;font:600 13px var(--f-body);color:#6B625C}
 .pcur{margin-top:8px;font:700 13px/1.5 var(--f-body);color:#6B625C;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pcur.hidden,.pchips.hidden{display:none}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pchip{display:inline-flex;align-items:center;gap:5px;padding:5px 8px 5px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:700;color:var(--ink);max-width:100%}
 .pchip.nopin{background:rgba(43,37,34,.04);color:#6B625C}
@@ -1557,7 +1558,7 @@ function closeAll() {
         document.body.classList.remove('locked');
         window.scrollTo(0, scrollYPos);
     }
-    lbOver = false; editing = null; ePre = null; sEd = null; sWish = null; gEdit = null; gFrom = null; pickP = null; sSession++; if (typeof pkClose === 'function') pkClose();
+    lbOver = false; editing = null; ePre = null; sEd = null; sWish = null; sPlaces = []; gEdit = null; gFrom = null; pickP = null; sSession++; if (typeof pkClose === 'function') pkClose();
     if (pendingRender) { pendingRender = false; render(); }
     if (back && grpOf(back)) { openCmp(back); return; }
     if (!closingPop && modalHist) {
@@ -3059,6 +3060,8 @@ function sPlaceShow(){
   c.innerHTML=sPlaces.map((p,i)=>`<span class="pchip${Number.isFinite(p.lat)?'':' nopin'}"><span>${Number.isFinite(p.lat)?'📍 ':'· '}${esc(p.name||'선택한 위치')}</span><button type="button" data-pdel="${i}" aria-label="${esc(p.name||'장소')} 삭제">×</button></span>`).join('')+(name?'<span class="pchip nopin"><span>검색으로 추가하거나 저장 시 함께 들어가요</span></span>':'');
  }else if(name){
   c.innerHTML='<span>위치 없이 이름만 저장돼요. "검색"으로 장소를 골라야 지도에 표시돼요.</span>';
+ }else{
+  c.innerHTML='';
  }
 }
 function sPlaceInit(en){
