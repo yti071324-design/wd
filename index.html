@@ -1524,7 +1524,7 @@ function renderVerse(){
 }
 let bgLast='';
 const bgCur=()=>Object.assign({img:'',veil:55,pos:50},S.bg||{});
-function paintBg(el,v){if(v.img&&v.img[0]==='@')return;el.style.backgroundImage=v.img?`url("${String(v.img).replace(/"/g,'\\"')}")`:'none';el.style.backgroundPosition=`center ${v.pos}%`}
+function paintBg(el,v){if(v.img&&v.img[0]==='@')return;const u=v.img?iSrc(v.img):'';el.style.backgroundImage=u?`url("${String(u).replace(/"/g,'\\"')}")`:'none';el.style.backgroundPosition=`center ${v.pos}%`}
 function renderBg(){
  const v=bgCur(),k=(v.img?v.img.length+':'+v.img.slice(-24):'d')+'|'+v.pos+'|'+v.veil;
  if(k===bgLast)return; bgLast=k;
@@ -1810,14 +1810,18 @@ function compressBg(file){
   const r=new FileReader(); r.onerror=rej;
   r.onload=()=>{const im=new Image(); im.onerror=rej;
    im.onload=()=>{
-    let max=1600,q=.74,out='';
+    const dim=Math.max(im.width,im.height); if(!dim){rej(new Error('empty'));return}
+    let max=2560,q=.88,out='',mime='image/webp';
     for(let i=0;i<6;i++){
-     const dim=Math.max(im.width,im.height); if(!dim){rej(new Error('empty'));return}
      const k=Math.min(1,max/dim),c=document.createElement('canvas');
      c.width=Math.max(1,Math.round(im.width*k)); c.height=Math.max(1,Math.round(im.height*k));
-     c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-     out=c.toDataURL('image/jpeg',q); if(out.length<=330000)break;
-     q=Math.max(.45,q-.07); max=Math.round(max*.85);
+     const ctx=c.getContext('2d');
+     ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
+     ctx.drawImage(im,0,0,c.width,c.height);
+     out=c.toDataURL(mime,q);
+     if(i===0&&mime==='image/webp'&&!out.startsWith('data:image/webp')){mime='image/jpeg';out=c.toDataURL(mime,q);}
+     if(out.length<=1200000)break;
+     q=Math.max(.68,q-.05); max=Math.round(max*.88);
     }
     res(out);
    };
