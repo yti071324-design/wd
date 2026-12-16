@@ -75,7 +75,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):focus-visible,tex
 .cell{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 14px 16px;text-align:left;min-width:0;border-radius:12px;transition:box-shadow .18s,transform .12s}.cell.on{box-shadow:inset 0 0 0 var(--hl2) var(--ink)}
 .cname{font-weight:700;font-size:15px}
 .camt{white-space:nowrap;line-height:1.1}.camt.over{color:#dc2626}
-.cmeta{display:block;width:100%;font-size:12px;font-weight:600;color:#6B625C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cprog{display:flex;flex-direction:column;gap:4px;width:100%;margin-top:auto;padding-top:6px}
+.cmeta{display:block;width:100%;font-family:var(--f-num);font-size:12px;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:#6B625C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmeta.over{color:#DC2626;font-weight:700}
 .chead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 0}
 .rule{border:0;border-top:1px solid var(--line);margin:0}
@@ -238,7 +239,7 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .cs-list li.sel{background:var(--ink);color:#fff}.cs-list li+li{margin-top:2px}
 #share-bar{border-radius:999px;overflow:hidden;background:#fff}#share-bar i{display:block;height:100%;border-left:2px solid #fff}#share-bar i:first-child{border-left:0}
 .sw{display:inline-block;width:12px;height:12px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line);margin-right:5px;vertical-align:-1px}
-.cbar{display:block;width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.75);margin-top:8px;overflow:hidden;display:flex}
+.cbar{display:block;width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.75);margin-top:0;overflow:hidden;display:flex}
 .cbar i{display:block;height:100%;background:var(--ink)}
 .cbar i.est{background-color:rgba(43,37,34,.45)}
 .cbar.cover{box-shadow:inset 0 0 0 var(--hl) #dc2626}
@@ -350,7 +351,8 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
  .pside .cname{font-size:14px}
  .pside .camt{font-size:15px!important}
  .pside .cmeta,.pside .cpct{display:none}
- .pside .cbar{grid-column:1/-1;height:4px;margin-top:8px}
+ .pside .cprog{grid-column:1/-1;margin-top:8px;padding-top:0;gap:0}
+ .pside .cbar{height:4px;margin-top:0}
  .pside .bfoot{padding:12px 22px 22px;justify-content:flex-start}
  #plans{padding-top:0}
  main[data-view]:not([data-view=all]) #plans,#story{padding-top:28px}
@@ -1418,14 +1420,12 @@ function renderTop(){
  fitTotal();
  $('grid').innerHTML=cats.map(c=>{
   const i=CATS.indexOf(c), f=spent(c), t=planned(c), e=Math.max(0,t-f), b=S.cat[c]||0, over=b>0&&t>b, al=won(t).length;
-  const pct=b?`<b class="cpct ${over?'over':''}">${Math.round(t/b*100)}%</b>`:'';
-  const meta=!b?'예산 미설정':over?`초과 ${won(t-b)}`:`예산 ${won(b)}`;
+  const meta=!b?'미설정':over?`초과 ${won(t-b)}`:won(b);
   const sc2=b?Math.max(b,t):1;
   return `<button data-cat="${c}" class="cell tile-${i} ${ui.cat===c?'on':''}"${cats.length===1?' style="grid-column:1/-1"':''}>
-  <span class="cname"><i class="cdot" style="background:${SC[c]}" aria-hidden="true"></i>${GL[c]} <span class="truncate">${lab(c)}</span>${pct}</span>
+  <span class="cname"><i class="cdot" style="background:${SC[c]}" aria-hidden="true"></i>${GL[c]} <span class="truncate">${lab(c)}</span></span>
   <span class="num camt ${over?'over':''}" style="font-size:${(innerWidth>=1000?[30,27,23]:[22,20,17])[al<=10?0:al<=12?1:2]}px">${won(t)}</span>
-  <span class="cmeta ${over?'over':''}">${meta}</span>
-  ${b?`<span class="cbar ${over?'cover':''}" aria-hidden="true"><i style="width:${(f/sc2*100).toFixed(1)}%"></i><i class="est" style="width:${(e/sc2*100).toFixed(1)}%"></i></span>`:''}</button>`;
+  <span class="cprog"><span class="cmeta ${over?'over':''}">${meta}</span>${b?`<span class="cbar ${over?'cover':''}" aria-hidden="true"><i style="width:${(f/sc2*100).toFixed(1)}%"></i><i class="est" style="width:${(e/sc2*100).toFixed(1)}%"></i></span>`:''}</span></button>`;
  }).join('');
  fitCells();
 }
