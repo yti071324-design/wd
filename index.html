@@ -148,7 +148,6 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .rchip{height:30px;padding:0 10px;border-radius:10px;border:1px solid rgba(176,74,98,.28);background:rgba(176,74,98,.08);color:#B04A62;font:700 12.5px/1 var(--f-body);display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:transform .12s,background-color .15s;white-space:nowrap}
 .rchip:active{transform:scale(.95)}
 .wsum{font-size:12.5px;font-weight:600;color:#6B625C;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(43,37,34,.08)}
-#sumline:empty{display:none}
 .wsum b{font-family:var(--f-num);font-weight:700;color:var(--ink);letter-spacing:-.02em}
 .lst-st{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:600;color:var(--ink);line-height:1.35;cursor:pointer;transition:transform .12s,background-color .15s;white-space:nowrap}
 .lst-st::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--d);flex:none}
@@ -458,7 +457,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
 .sview button{position:relative;z-index:1;border-radius:9px;padding:7px 16px;font-size:13px;font-weight:700;color:#5B504B;background:transparent;transition:color .18s ease,transform .12s}
 /* 배경 사진 위에 바로 놓인 글씨: 크림 테두리 빛으로 읽히게 */
 /* 사진 배경일 때만: 글자 바로 옆은 얇고 진하게(1px), 퍼지는 빛은 바깥쪽에만 둬서 글자 가장자리가 뭉개지지 않게 */
-body.hasbg :is(.who-l,.who-e,.wish-h,#sumline,#sync-txt,main h2.disp,.hero .und){text-shadow:0 0 1px var(--canvas),0 0 1px var(--canvas),0 0 1px var(--canvas),0 0 6px var(--canvas),0 0 12px var(--canvas)}
+body.hasbg :is(.who-l,.who-e,.wish-h,#sync-txt,main h2.disp,.hero .und){text-shadow:0 0 1px var(--canvas),0 0 1px var(--canvas),0 0 1px var(--canvas),0 0 6px var(--canvas),0 0 12px var(--canvas)}
 body.hasbg .hero .h1{text-shadow:0 0 .02em var(--canvas),0 0 .02em var(--canvas),0 0 .02em var(--canvas),0 0 .2em var(--canvas),0 0 .35em var(--canvas)}
 .sview button[aria-selected=true]{color:var(--ink)}
 .scal{padding:16px 14px 14px;min-width:0}.sview-fade{animation:fadein .2s ease}
@@ -906,8 +905,7 @@ textarea.cv-ed{resize:none;overflow:hidden;min-height:42px}
 
 <section id="plans" class="wrap pb-12 pt-4">
   <div class="flex justify-between items-start mb-5">
-    <div><h2 class="disp text-[30px] leading-none pt-2"><span id="ptitle">전체 계획</span></h2>
-      <div id="sumline" class="text-[13px] font-bold mt-3"></div></div>
+    <div><h2 class="disp text-[30px] leading-none pt-2"><span id="ptitle">전체 계획</span></h2></div>
     <button id="add" class="btn flex items-center gap-2 px-4 h-11 text-[15px]" style="background:var(--ink);color:#fff">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>새 계획
     </button>
@@ -1396,7 +1394,8 @@ function renderTop(){
  }
  const tEl=$('total');
  tEl.readOnly=ui.bscope!=='all';
- tEl.title=ui.bscope==='all'?'':'전체 탭이나 예산 수정에서 바꿀 수 있어요';
+ tEl.style.cursor=ui.bscope==='all'?'':'pointer';
+ tEl.title=ui.bscope==='all'?'':'눌러서 분류별 예산 수정';
  if(document.activeElement!==tEl||ui.bscope!=='all') tEl.value=total.toLocaleString('ko-KR');
  krUpdateAll();
  $('est-desc').previousElementSibling.textContent=over?'예산 초과':'남은 예산';
@@ -1418,11 +1417,11 @@ function renderTop(){
  $('dday').textContent=S.wdate?dday():'결혼식 날짜 정하기';
  $('wdate-txt').style.display=S.wdate?'':'none';
  fitTotal();
- $('grid').innerHTML=cats.map(c=>{
+ $('grid').innerHTML=cats.map((c,idx)=>{
   const i=CATS.indexOf(c), f=spent(c), t=planned(c), e=Math.max(0,t-f), b=S.cat[c]||0, over=b>0&&t>b, al=won(t).length;
   const meta=!b?'미설정':over?`초과 ${won(t-b)}`:won(b);
-  const sc2=b?Math.max(b,t):1;
-  return `<button data-cat="${c}" class="cell tile-${i} ${ui.cat===c?'on':''}"${cats.length===1?' style="grid-column:1/-1"':''}>
+  const sc2=b?Math.max(b,t):1, full=cats.length===1||(cats.length===3&&idx===2);
+  return `<button data-cat="${c}" class="cell tile-${i} ${ui.cat===c?'on':''}"${full?' style="grid-column:1/-1"':''}>
   <span class="cname"><i class="cdot" style="background:${SC[c]}" aria-hidden="true"></i>${GL[c]} <span class="truncate">${lab(c)}</span></span>
   <span class="num camt ${over?'over':''}" style="font-size:${(innerWidth>=1000?[30,27,23]:[22,20,17])[al<=10?0:al<=12?1:2]}px">${won(t)}</span>
   <span class="cprog"><span class="cmeta ${over?'over':''}">${meta}</span>${b?`<span class="cbar ${over?'cover':''}" aria-hidden="true"><i style="width:${(f/sc2*100).toFixed(1)}%"></i><i class="est" style="width:${(e/sc2*100).toFixed(1)}%"></i></span>`:''}</span></button>`;
@@ -1435,7 +1434,7 @@ function renderNav(){
  const HE='<path d="M12 20s-7-4.4-8.5-9A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 8.5 3c-1.5 4.6-8.5 9-8.5 9z"/>';
  const GRID='<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>';
  $('tabs').innerHTML=all.map(c=>`<li><button data-cat="${c}" class="tab ${ui.page==='plans'&&ui.cat===c?'on':''}">${c==='all'?SV(GRID)+' 전체 계획':GL[c]+' '+lab(c)}</button></li>`).join('')+`<li><button data-page="story" class="tab ${ui.page==='story'?'on':''}">${SV(HE)} 일기장${ui.page!=='story'&&unseen().length?'<i class="tdot" aria-label="새 소식"></i>':''}</button></li>`;
- $('ptitle').textContent=ui.cat==='all'?'전체 계획':lab(ui.cat);
+ $('ptitle').textContent=ui.cat==='all'?(ui.bscope==='all'?'전체 계획':scopeName()+' 계획'):lab(ui.cat);
  newsNotify();
  const on=$('tabs').querySelector('.on'); if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
  placePill(false);
@@ -1477,10 +1476,7 @@ function renderList(){
  else if(ui.sort==='due') a.sort((x,y)=>(x.due||'9').localeCompare(y.due||'9'));
  else if(ui.sort==='pri') a.sort((x,y)=>PRI.indexOf(y.pri||'보통')-PRI.indexOf(x.pri||'보통'));
  else a.sort((x,y)=>(y.t||0)-(x.t||0));
- const sum=a.reduce((t,p)=>t+cost(p),0)+gs.reduce((t,g)=>t+cost(pickOf(g)||{}),0);
- const wLab=ui.who==='both'?' · 공동':ui.who==='0'?' · '+N[0]:ui.who==='1'?' · '+N[1]:'';
- const showSum=ui.cat!=='all'||ui.who||ui.rest||ui.st.size||q;
- $('sumline').textContent=(showSum&&(a.length||gs.length))?`${ui.cat==='all'?'선택 항목':lab(ui.cat)}${wLab}${ui.rest?' · 잔금 남음':''} 합계 ${won(sum)}`:'';
+
  if(!a.length&&!gs.length){
   const filtered=!!(q||ui.st.size||ui.who||ui.rest);
   const eIco=filtered
@@ -1657,6 +1653,7 @@ document.addEventListener('click', e => {
  const bs = e.target.closest('[data-bscope]');
  if (bs) {
   ui.bscope = bs.dataset.bscope; animList = true;
+  if (ui.cat === 'all') $('ptitle').textContent = ui.bscope === 'all' ? '전체 계획' : scopeName() + ' 계획';
   renderTop(); renderList(); renderSbar();
   return;
  }
@@ -1818,6 +1815,7 @@ $('logo').onclick = () => {
  if (ui.page === 'plans' && ui.cat === 'all') { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
  const from = tabIdx(); ui.cat = 'all'; ui.page = 'plans'; animList = true; render(); window.scrollTo(0, 0); pgAnim(from); window.dispatchEvent(new Event('scroll'));
 };
+$('total').addEventListener('click', () => { if (ui.bscope !== 'all') { $('total').blur(); $('alloc-open').click(); } });
 $('total').addEventListener('input', e => { if (ui.bscope !== 'all') return; if (/[억만천백]/.test(e.target.value)) return; e.target.value = /\d/.test(e.target.value) ? num(e.target.value).toLocaleString('ko-KR') : ''; S.total = num(e.target.value); S.tu = S.mu = Date.now(); save(); renderTop(); renderSbar(); });
 $('total').addEventListener('blur', e => { if (ui.bscope !== 'all') return; const n = amtNum(e.target.value); e.target.value = n.toLocaleString('ko-KR'); if (S.total !== n) { S.total = n; S.tu = S.mu = Date.now(); save(); } renderTop(); renderSbar(); krUpdateAll(); });
 $('wdate').addEventListener('click', () => { try { if ($('wdate').showPicker) $('wdate').showPicker(); } catch (e) {} });
