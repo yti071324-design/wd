@@ -192,7 +192,7 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .pe-sh span{font-weight:600;color:var(--ink)}
 .pe-more{display:flex;gap:8px;flex-wrap:wrap}
 .pe-ttl{margin-top:8px;font-size:24px;font-weight:700;letter-spacing:-.035em;line-height:1.25}
-.al .pe-rr>span:first-child{width:auto;display:flex;align-items:center;gap:6px;white-space:nowrap}.al .pe-rr .ic{width:16px;height:16px}
+.al{background:#F5F4F2}.al .pe-rr>span:first-child{width:108px;flex:none;display:flex;align-items:center;gap:6px;white-space:nowrap}.al .pe-rr .ic{width:16px;height:16px;flex:none}.al .pe-amt{border-color:rgba(43,37,34,.10)}
 .gpick input[data-lock]{opacity:.55}
 .bk-st{display:flex!important;margin-top:12px;font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.3;color:var(--ink)!important}
 .bk-st::before{width:9px!important;height:9px!important}
@@ -589,8 +589,8 @@ main[data-page=plans]{padding-bottom:96px}
  .dlg.swiping{transition:none!important}
  .dlg.snapback{transition:transform .22s cubic-bezier(.2,.8,.2,1)!important}
  @media (max-width:767px){
-  .dlg-h{position:relative;padding-top:22px}
-  .dlg-h::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:36px;height:4px;border-radius:99px;background:rgba(43,37,34,.18)}
+  .dlg-h,.pe-h{position:relative;padding-top:22px}
+  .dlg-h::before,.pe-h::before{content:'';position:absolute;top:8px;left:50%;transform:translateX(-50%);width:36px;height:4px;border-radius:99px;background:rgba(43,37,34,.18)}
  }
 }
 </style>
@@ -1201,7 +1201,8 @@ const seed=()=>({
   ]
 });
 
-let S, ui={cat:'all',st:new Set(),q:'',sort:'new',page:'plans',who:'',rest:false,bscope:'prep'};
+function loadBScope(){try{const v=localStorage.getItem('to-in-one-bscope');return ['prep','house','all'].includes(v)?v:'prep'}catch(e){return 'prep'}}
+let S, ui={cat:'all',st:new Set(),q:'',sort:'new',page:'plans',who:'',rest:false,bscope:loadBScope()};
 const HOUSE_CAT='소라';
 const PREP_CATS=CATS.filter(c=>c!==HOUSE_CAT);
 const scopeCats=()=>ui.bscope==='prep'?PREP_CATS:ui.bscope==='house'?[HOUSE_CAT]:CATS;
@@ -1436,7 +1437,7 @@ function renderNav(){
  $('tabs').innerHTML=all.map(c=>`<li><button data-cat="${c}" class="tab ${ui.page==='plans'&&ui.cat===c?'on':''}">${c==='all'?SV(GRID)+' 전체 계획':GL[c]+' '+lab(c)}</button></li>`).join('')+`<li><button data-page="story" class="tab ${ui.page==='story'?'on':''}">${SV(HE)} 일기장${ui.page!=='story'&&unseen().length?'<i class="tdot" aria-label="새 소식"></i>':''}</button></li>`;
  $('ptitle').textContent=ui.cat==='all'?(ui.bscope==='all'?'전체 계획':scopeName()+' 계획'):lab(ui.cat);
  newsNotify();
- const on=$('tabs').querySelector('.on'); if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
+ const ul=$('tabs'), on=ul.querySelector('.on'); if(on){const x=on.offsetLeft-(ul.clientWidth-on.offsetWidth)/2; try{ul.scrollTo({left:Math.max(0,x),behavior:'smooth'})}catch(e){ul.scrollLeft=Math.max(0,x)}}
  placePill(false);
  const stc=$('stchips');
  if(stc.children.length!==ST.length){
@@ -1652,7 +1653,7 @@ document.addEventListener('click', e => {
  if (!e.target.closest('.cs')) closeAllSelects();
  const bs = e.target.closest('[data-bscope]');
  if (bs) {
-  ui.bscope = bs.dataset.bscope; animList = true;
+  ui.bscope = bs.dataset.bscope; try{localStorage.setItem('to-in-one-bscope',ui.bscope)}catch(e){} animList = true;
   if (ui.cat === 'all') $('ptitle').textContent = ui.bscope === 'all' ? '전체 계획' : scopeName() + ' 계획';
   renderTop(); renderList(); renderSbar();
   return;
@@ -1665,11 +1666,16 @@ document.addEventListener('click', e => {
  const c = e.target.closest('[data-cat]:not(main)');
  if (c && !c.closest('#alloc')) {
      // 주의: render()가 버튼을 새로 만들기 때문에, 누른 버튼의 위치는 렌더링 전에 먼저 확인해야 한다.
-     const shouldScroll = !!(c.closest('nav') || c.closest('#grid'));
+     const fromNav = !!c.closest('nav'), fromGrid = !!c.closest('#grid'), nextCat = c.dataset.cat;
+     if (fromNav && nextCat === 'all' && ui.page === 'plans' && ui.cat === 'all') {
+         window.scrollTo({ top: 0, behavior: 'smooth' });
+         return;
+     }
      const pgFrom = tabIdx();
-     ui.cat = c.dataset.cat; ui.page = 'plans'; animList = true;
+     ui.cat = nextCat; ui.page = 'plans'; animList = true;
      render();
-     if (c.closest('nav')) window.scrollTo(0, 0); else if (shouldScroll) scrollToPlans();
+     if (fromNav) { window.scrollTo(0, 0); requestAnimationFrame(() => window.scrollTo(0, 0)); }
+     else if (fromGrid) scrollToPlans();
      pgAnim(pgFrom);
      return;
  }
@@ -1740,12 +1746,13 @@ document.addEventListener('click', e => {
  const x = e.target.closest('[data-close]');
  if (x) {
   if (x.closest('#lb') && lbOver) { lbCloseOnly(); return; }
-  if (x.closest('#edit') && editSnap() !== editSnap0 && !confirm('저장하지 않은 변경 사항이 있어요. 닫을까요?')) return;
+  const dId = x.closest('#edit') ? 'edit' : x.closest('#sdlg') ? 'sdlg' : '';
+  if (dId && !dirtyCloseOk(dId)) return;
   closeAll();
  }
  else if (e.target.id === 'lb') { if (lbOver) lbCloseOnly(); else closeAll(); }
  else if (['edit','alloc','backup','verse','bgdlg','sdlg','gdlg','pickdlg'].includes(e.target.id)) {
-  if (e.target.id === 'edit' && editSnap() !== editSnap0 && !confirm('저장하지 않은 변경 사항이 있어요. 닫을까요?')) return;
+  if (!dirtyCloseOk(e.target.id)) return;
   closeAll();
  }
 });
@@ -1759,7 +1766,7 @@ document.addEventListener('click', e => {
   if (e.touches.length !== 1) return;
   if (e.target.closest('input[type=range],select,textarea,#pk-map,.cs-list')) return;
   const body = dlg.querySelector('.dlg-b');
-  const inHead = !!e.target.closest('.dlg-h');
+  const inHead = !!e.target.closest('.dlg-h,.pe-h');
   if (!inHead && body && body.scrollTop > 2) return;
   sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); dy = 0; dragging = false;
   dlg.classList.remove('snapback');
@@ -1770,7 +1777,7 @@ document.addEventListener('click', e => {
   if (!dragging) {
    if (curY < 8 || Math.abs(dx) > curY) { if (Math.abs(curY) > 10 || Math.abs(dx) > 10) sy = null; return; }
    const body = dlg.querySelector('.dlg-b');
-   if (!e.target.closest('.dlg-h') && body && body.scrollTop > 2) { sy = null; return; }
+   if (!e.target.closest('.dlg-h,.pe-h') && body && body.scrollTop > 2) { sy = null; return; }
    dragging = true;
    dlg.classList.add('swiping');
   }
@@ -1787,7 +1794,7 @@ document.addEventListener('click', e => {
   if (!wasDrag) return;
   const fast = moved > 45 && (moved / dt) > 0.45;
   if (moved > 95 || fast) {
-   if (mid === 'edit' && editSnap() !== editSnap0 && !confirm('저장하지 않은 변경 사항이 있어요. 닫을까요?')) {
+   if (!dirtyCloseOk(mid)) {
     dlg.classList.add('snapback'); dlg.style.transform = ''; wrap.style.backgroundColor = '';
     setTimeout(() => dlg.classList.remove('snapback'), 240);
     return;
@@ -1808,7 +1815,7 @@ document.addEventListener('keydown', e => {
  if (document.querySelector('.cs-list:not([hidden])')) return;
  if (lbOver && !$('lb').classList.contains('hidden')) { lbCloseOnly(); return; }
  const id = ['edit','alloc','backup','verse','bgdlg','lb','sdlg','gdlg','pickdlg','cmpv'].find(i => !$(i).classList.contains('hidden')); if (!id) { if (mfull) setFull(false); return; }
- if (id === 'edit' && editSnap() !== editSnap0 && !confirm('저장하지 않은 변경 사항이 있어요. 닫을까요?')) return;
+ if (!dirtyCloseOk(id)) return;
  closeAll();
 });
 $('logo').onclick = () => {
@@ -1915,7 +1922,9 @@ function enhanceSelect(sel, small) {
  close._el = wrap; CS_CLOSERS.push(close); sel._refresh = refresh; refresh();
 }
 const csRefresh = () => document.querySelectorAll('select.sr').forEach(s => s._refresh && s._refresh());
-let editSnap0 = '';
+let editSnap0 = '', storySnap0 = '';
+const storySnap = () => JSON.stringify([$('s-date').value, $('s-title').value, $('s-text').value, $('s-place').value, sImgs, sPlaces]);
+const dirtyCloseOk = id => ((id === 'edit' && editSnap() !== editSnap0) || (id === 'sdlg' && storySnap() !== storySnap0)) ? confirm('저장하지 않은 변경 사항이 있어요. 닫을까요?') : true;
 const editSnap = () => JSON.stringify([$('f-name').value, $('f-cat').value, $('f-status').value, $('f-est').value, $('f-fix').value, $('f-dep').value, $('f-pri').value, $('f-due').value, $('f-memo').value, $('f-link').value, $('f-pros').value, $('f-cons').value, curImg, curWho]);
 
 let editing = null, ePre = null, curImg = '', curWho = '';
@@ -2954,8 +2963,8 @@ function renderStory(){
  const ago=D.find(e=>{if(!e.date)return false;const d=new Date(e.date+'T00:00:00');return !isNaN(d)&&d.getFullYear()<t.getFullYear()&&(d.getMonth()+1)+'-'+d.getDate()===md});
  renderWho(); renderAnn(); renderWish();
  let mon='',h='',i=0;
- if(qt.length)h=F.length?`<div class="sres">"${esc((sQ||'').trim())}" 일기 <b>${F.length}</b>개</div>`:`<div class="p-6 text-center text-sm font-bold break-keep" style="grid-column:1/-1;border:2px dashed rgba(43,37,34,.3);border-radius:16px">"${esc((sQ||'').trim())}"에 맞는 일기가 없어요.<br>다른 말로 찾아보세요.</div>`;
- else if(!D.length)h='<div class="p-6 text-center text-sm font-bold break-keep" style="grid-column:1/-1;border:2px dashed rgba(43,37,34,.3);border-radius:16px;background:rgba(255,255,255,.8)">아직 기록이 없어요.<br>+ 새 일기로 첫 사진을 남겨 보세요.</div>';
+ if(qt.length)h=F.length?`<div class="sres">"${esc((sQ||'').trim())}" 일기 <b>${F.length}</b>개</div>`:`<div class="card empty-box break-keep" style="grid-column:1/-1"><div class="empty-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="m9 9 4 4m0-4-4 4"/></svg></div><div class="empty-t">"${esc((sQ||'').trim())}"에 맞는 일기가 없어요</div><div class="empty-s">다른 제목이나 장소 이름으로 찾아보세요.</div><button type="button" class="pill sm empty-btn" data-sqreset="1">검색 초기화</button></div>`;
+ else if(!D.length)h='<div class="card empty-box break-keep" style="grid-column:1/-1"><div class="empty-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></div><div class="empty-t">아직 기록이 없어요</div><div class="empty-s">오른쪽 위 + 새 일기 버튼으로 첫 사진을 남겨 보세요.</div></div>';
  F.forEach(e=>{
   const m=(e.date||'').slice(0,7); if(m&&m.length===7&&m!==mon){mon=m;h+=`<div class="smon">${esc(m.slice(0,4))}년 ${+m.slice(5,7)}월</div>`}
   const cs=S.cmts.filter(c=>c.eid===e.id).sort((a,b)=>a.t-b.t), hn=Object.keys(e.hearts||{}), mine=!!me&&hn.includes(me);
@@ -3018,7 +3027,7 @@ function openStory(en){
  sSession++; sWish=null; sEd=en||null;sImgs=en?imgsOf(en).slice(0,SMAX):[];sBusy=0;sImg=sImgs[0]||'';
  $('s-del').classList.toggle('hidden',!en);
  $('s-date').value=en?en.date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
- $('s-title').value=en?en.title||'':''; $('s-text').value=en?en.text||'':''; sDateTxt(); sShow(); sPlaceInit(en); open_('sdlg');
+ $('s-title').value=en?en.title||'':''; $('s-text').value=en?en.text||'':''; sDateTxt(); sShow(); sPlaceInit(en); storySnap0=storySnap(); open_('sdlg');
  if(!en&&matchMedia('(hover:hover) and (pointer:fine)').matches)setTimeout(()=>$('s-title').focus(),60);
 }
 
@@ -3345,6 +3354,7 @@ $('s-del').onclick=()=>{
  toast('일기를 삭제했어요.','되돌리기',()=>{const u=Date.now();en.u=u;cs.forEach(c=>{c.u=u;delete S.del[c.id];if(!S.cmts.some(x=>x.id===c.id))S.cmts.push(c)});delete S.del[en.id];if(!S.diary.some(x=>x.id===en.id))S.diary.push(en);save();renderStory()});
 };
 $('st-list').addEventListener('click',e=>{
+ if(e.target.closest('[data-sqreset]')){const i=$('st-q');i.value='';sQSet('');i.focus();return}
  if(e.target.closest('[data-news]')){const c=document.querySelector('#st-list .scard .snew'); if(c){const a=c.closest('.scard'); a.scrollIntoView({block:'center',behavior:'smooth'}); a.classList.remove('hl'); void a.offsetWidth; a.classList.add('hl')} return}
  const b=e.target.closest('[data-sact]'),art=e.target.closest('[data-sid]'); if(!b||!art)return;
  const en=S.diary.find(x=>x.id===art.dataset.sid); if(!en)return; const act=b.dataset.sact;
