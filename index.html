@@ -147,6 +147,7 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .wtag.p0{background:rgba(63,111,143,.12);color:#3F6F8F}
 .wtag.p1{background:rgba(176,74,98,.12);color:#B04A62}
 .wbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:-14px 0 18px}
+.wbar:empty,.wbar.hidden{display:none}
 .wfilt{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .wfilt button{height:30px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:#fff;color:#6B625C;font:600 12.5px/1 var(--f-body);cursor:pointer;transition:transform .12s,background-color .15s,color .15s,border-color .15s;white-space:nowrap}
 .wfilt button:active{transform:scale(.95)}
@@ -162,6 +163,9 @@ body #bgfix,body #bgveil{top:0;left:0;right:0;bottom:auto;height:100vh;height:10
 .lst-st::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--d);flex:none}
 .lst-st:active{transform:scale(.95)}
 .lst-st:hover{background:rgba(43,37,34,.03)}
+.lst-st.cmp-st:active{transform:none}
+.cmpc .lnm{display:flex;align-items:baseline;gap:4px}
+.cmp-cnt{font-family:var(--f-num);font-weight:600;color:var(--sub);flex:none}
 .vcard{position:relative;display:block;width:100%;text-align:left;padding:22px 24px 18px;background:color-mix(in srgb,var(--cream) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px rgba(43,37,34,.04);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}.vcard:active{transform:scale(.99)}
 .vorn{display:flex;align-items:center;margin-bottom:16px}
 .vorn i{flex:1;height:1px;background:color-mix(in srgb,var(--line) 75%,transparent)}
@@ -1311,6 +1315,7 @@ html.dark .sbar .sb-bar{background:rgba(243,237,231,.15)}
 (()=>{
 const CATS=['소라','결혼식준비','혼수','신혼여행'];
 const ST=['구상 중','비교 중','예약/계약','완료'];
+const ST_PLAN=['구상 중','예약/계약','완료'];
 const STC={'구상 중':'#C4BDB7','비교 중':'#A999C9','예약/계약':'#D48A9A','완료':'#5C8D7B'};
 const CHD={'소라':'c-sora','결혼식준비':'c-oat','혼수':'c-sand','신혼여행':'c-blush'};
 const SV=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -1340,8 +1345,8 @@ async function fetchT(url,opts,ms=12000){
 const seed=()=>({
   total:276400000, wdate:'', mu:0, del:{}, cat:{소라:250000000,결혼식준비:14800000,혼수:7400000,신혼여행:4200000},
   plans:[
-    {id:uid(),cat:'결혼식준비',status:'비교 중',name:'nu.noma',est:0,fix:4500000,due:'',memo:'드레스4벌, 캐주얼 1벌, 헤어3번(변형), 30장 리터칭, 액자24r 1개, 8r2개, 25p앨범',link:'',img:'',t:3},
-    {id:uid(),cat:'혼수',status:'비교 중',name:'전자레인지',est:0,fix:164000,due:'',memo:'LG 디오스 오브제컬렉션 전자레인지 MW23FD',link:'https://www.lge.co.kr/',img:'',t:2},
+    {id:uid(),cat:'결혼식준비',status:'구상 중',name:'nu.noma',est:0,fix:4500000,due:'',memo:'드레스4벌, 캐주얼 1벌, 헤어3번(변형), 30장 리터칭, 액자24r 1개, 8r2개, 25p앨범',link:'',img:'',t:3},
+    {id:uid(),cat:'혼수',status:'구상 중',name:'전자레인지',est:0,fix:164000,due:'',memo:'LG 디오스 오브제컬렉션 전자레인지 MW23FD',link:'https://www.lge.co.kr/',img:'',t:2},
     {id:uid(),cat:'소라',status:'예약/계약',name:'전세 보증금 계약',est:0,fix:0,due:'',memo:'금액과 계약일을 입력해 주세요.',link:'',img:'',t:1}
   ]
 });
@@ -1353,8 +1358,8 @@ const PREP_CATS=CATS.filter(c=>c!==HOUSE_CAT);
 const scopeCats=()=>ui.bscope==='prep'?PREP_CATS:ui.bscope==='house'?[HOUSE_CAT]:CATS;
 const scopeBudget=()=>ui.bscope==='all'?(+S.total||0):scopeCats().reduce((a,c)=>a+(+(S.cat||{})[c]||0),0);
 const scopeName=()=>ui.bscope==='prep'?'결혼 준비':ui.bscope==='house'?'집 자금':'전체';
-function migCat(d){if(!d)return d;const O='결혼준비',N='결혼식준비';(Array.isArray(d.plans)?d.plans:Object.values(d.plans||{})).forEach(p=>{if(p&&p.cat===O)p.cat=N});if(d.cat&&Object.prototype.hasOwnProperty.call(d.cat,O)){if(d.cat[N]==null)d.cat[N]=d.cat[O];delete d.cat[O]}return d}
-function load(){try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){} if(!S||typeof S!=='object')S=seed(); migCat(S); S.plans=Array.isArray(S.plans)?S.plans.filter(Boolean):[]; S.cat=(S.cat&&typeof S.cat==='object')?S.cat:{}; S.del=S.del||{}; S.mu=S.mu||0; S.wish=Array.isArray(S.wish)?S.wish.filter(Boolean):[]; S.bin=binAlive(Array.isArray(S.bin)?S.bin:[]); S.diary=Array.isArray(S.diary)?S.diary.filter(Boolean):[]; S.cmts=Array.isArray(S.cmts)?S.cmts.filter(Boolean):[]}
+function migCat(d){if(!d)return d;const O='결혼준비',N='결혼식준비';(Array.isArray(d.plans)?d.plans:Object.values(d.plans||{})).forEach(p=>{if(!p)return;if(p.cat===O)p.cat=N;if(!p.grp&&!p.arch&&p.status==='비교 중')p.status='구상 중'});if(d.cat&&Object.prototype.hasOwnProperty.call(d.cat,O)){if(d.cat[N]==null)d.cat[N]=d.cat[O];delete d.cat[O]}return d}
+function load(){try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){} if(!S||typeof S!=='object')S=seed(); S.plans=Array.isArray(S.plans)?S.plans.filter(Boolean):[]; let stFixed=false; S.plans.forEach(p=>{if(p&&!p.grp&&!p.arch&&p.status==='비교 중'){p.status='구상 중';p.u=Date.now();stFixed=true}}); migCat(S); S.cat=(S.cat&&typeof S.cat==='object')?S.cat:{}; S.del=S.del||{}; S.mu=S.mu||0; S.wish=Array.isArray(S.wish)?S.wish.filter(Boolean):[]; S.bin=binAlive(Array.isArray(S.bin)?S.bin:[]); S.diary=Array.isArray(S.diary)?S.diary.filter(Boolean):[]; S.cmts=Array.isArray(S.cmts)?S.cmts.filter(Boolean):[]; if(stFixed)persist()}
 /* ===== 사진 따로 저장: 데이터에는 '@아이디'만 두고, 사진은 IndexedDB(이 기기)와 Firebase /imgs(공유)에 한 장씩 ===== */
 var IMGC=new Map(), IMGR=new Map(), imgDbP=null, idbOK=false, imgRemote=null, imgFetching=new Set();
 var IMG_PH='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 4 3%22%3E%3Crect width=%224%22 height=%223%22 fill=%22%23F3E6E1%22/%3E%3C/svg%3E';
@@ -1618,50 +1623,35 @@ function renderNav(){
 
 let animList=true;
 function renderList(){
- const q=ui.q.trim().toLowerCase(), N=names();
+ const q=ui.q.trim().toLowerCase();
  const catOk=c=>ui.cat==='all'?scopeCats().includes(c):c===ui.cat, stOk=p=>!ui.st.size||ui.st.has(p.status), qOk=p=>!q||((p.name||'')+' '+(p.memo||'')+' '+(p.pros||'')+' '+(p.cons||'')+' '+(p.link||'')).toLowerCase().includes(q);
- const whoOk=p=>!ui.who||p.who===ui.who, restOk=p=>!ui.rest||restOf(p)>0;
- let a=S.plans.filter(p=>!p.arch&&!inGrp(p)&&catOk(p.cat)&&stOk(p)&&qOk(p)&&restOk(p)&&whoOk(p));
- const gMatch=g=>members(g).filter(p=>stOk(p)&&restOk(p)&&whoOk(p)&&(qOk(p)||g.name.toLowerCase().includes(q)));
- const gs=cmps().filter(g=>catOk(g.cat)&&gMatch(g).length>0);
- if(ui.sort==='cost') gs.sort((x,y)=>cost(pickOf(y)||{})-cost(pickOf(x)||{}));
- else if(ui.sort==='due') gs.sort((x,y)=>{const md=g=>members(g).map(p=>p.due||'9').sort()[0]||'9'; return md(x).localeCompare(md(y))});
- else if(ui.sort==='pri') gs.sort((x,y)=>{const mp=g=>Math.max(...members(g).map(p=>PRI.indexOf(p.pri||'보통'))); return mp(y)-mp(x)});
- else gs.sort((x,y)=>(y.t||0)-(x.t||0));
+ const restOk=p=>!ui.rest||restOf(p)>0, gStOk=!ui.st.size||ui.st.has('비교 중');
+ let a=S.plans.filter(p=>!p.arch&&!inGrp(p)&&catOk(p.cat)&&stOk(p)&&qOk(p)&&restOk(p));
+ const gMatch=g=>members(g).filter(p=>restOk(p)&&(qOk(p)||g.name.toLowerCase().includes(q)));
+ const gs=cmps().filter(g=>catOk(g.cat)&&gStOk&&gMatch(g).length>0);
  const restCnt=a.length+gs.length;
- const gRep=g=>{const pk=pickOf(g), ms=gMatch(g); if(pk&&ms.includes(pk))return pk; return ms.slice().sort((x,y)=>(!!y.fav-!!x.fav)||(ui.rest?(restOf(y)-restOf(x)):(cost(y)-cost(x))))[0]||pk||{}};
- const visSum=a.reduce((s,p)=>s+cost(p),0)+gs.reduce((s,g)=>s+cost(gRep(g)),0);
- const visRest=a.reduce((s,p)=>s+restOf(p),0)+gs.reduce((s,g)=>s+restOf(gRep(g)),0);
  const wb=$('whobar');
  if(wb){
-  const wOpts=[['','전체'],['both','공동'],['0',N[0]],['1',N[1]]];
-  let wf=wb.querySelector('.wfilt');
-  const btns=wf?[...wf.querySelectorAll('[data-wf]')]:[];
-  if(!wf||btns.length!==wOpts.length||btns.some((b,i)=>b.textContent!==wOpts[i][1])){
-   wb.innerHTML=`<div class="wfilt" role="group" aria-label="담당 필터">${wOpts.map(([v,l])=>`<button type="button" data-wf="${v}" aria-pressed="${ui.who===v}">${esc(l)}</button>`).join('')}</div>`;
-   wf=wb.querySelector('.wfilt');
-  } else {
-   wOpts.forEach(([v],i)=>btns[i].setAttribute('aria-pressed',String(ui.who===v)));
-  }
-  let rc=wf.querySelector('.rchip');
   if(ui.rest){
-   if(!rc){rc=document.createElement('button');rc.type='button';rc.className='rchip';rc.dataset.rest='0';wf.appendChild(rc);}
-   rc.innerHTML=`잔금 남음 ${restCnt}건 <span aria-hidden="true">×</span>`;
-  } else if(rc){ rc.remove(); }
-  let ws=wb.querySelector('.wsum');
-  if(restCnt){
-   if(!ws){ws=document.createElement('div');ws.className='wsum';wb.appendChild(ws);}
-   ws.innerHTML=ui.rest?`<span>${restCnt}건</span><span aria-hidden="true">·</span><span>잔금</span><b>${won(visRest)}</b>`:`<span>${restCnt}건</span><span aria-hidden="true">·</span><b>${won(visSum)}</b>`;
-  } else if(ws){ ws.remove(); }
+   wb.classList.remove('hidden');
+   wb.innerHTML=`<button type="button" class="rchip" data-rest="0">잔금 남음 ${restCnt}건 <span aria-hidden="true">×</span></button>`;
+  } else {
+   wb.innerHTML='';
+   wb.classList.add('hidden');
+  }
  }
  renderDueBox(catOk); renderArch(catOk); renderBin(catOk);
- if(ui.sort==='cost') a.sort((x,y)=>cost(y)-cost(x));
- else if(ui.sort==='due') a.sort((x,y)=>(x.due||'9').localeCompare(y.due||'9'));
- else if(ui.sort==='pri') a.sort((x,y)=>PRI.indexOf(y.pri||'보통')-PRI.indexOf(x.pri||'보통'));
- else a.sort((x,y)=>(y.t||0)-(x.t||0));
+ const items=[
+  ...gs.map(g=>({type:'cmp',g,cost:cost(pickOf(g)||{}),due:members(g).map(p=>p.due||'9').sort()[0]||'9',pri:Math.max(0,...members(g).map(p=>PRI.indexOf(p.pri||'보통'))),t:g.t||Math.max(0,...members(g).map(p=>p.t||0))})),
+  ...a.map(p=>({type:'plan',p,cost:cost(p),due:p.due||'9',pri:PRI.indexOf(p.pri||'보통'),t:p.t||0}))
+ ];
+ if(ui.sort==='cost') items.sort((x,y)=>y.cost-x.cost);
+ else if(ui.sort==='due') items.sort((x,y)=>x.due.localeCompare(y.due));
+ else if(ui.sort==='pri') items.sort((x,y)=>y.pri-x.pri);
+ else items.sort((x,y)=>y.t-x.t);
 
- if(!a.length&&!gs.length){
-  const filtered=!!(q||ui.st.size||ui.who||ui.rest);
+ if(!items.length){
+  const filtered=!!(q||ui.st.size||ui.rest);
   const eIco=filtered
    ?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="m9 9 4 4m0-4-4 4"/></svg>'
    :'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
@@ -1669,8 +1659,7 @@ function renderList(){
   return;
  }
  const doAnim=animList; animList=false;
- const sec=(lab,n,rows,i)=>`<section class="lgrp ${doAnim?'rise':''}" style="--i:${i}">${gs.length&&a.length?`<div class="lsec"><span>${lab}</span></div>`:''}<div class="card lcard">${rows}</div></section>`;
- $('list').innerHTML=(gs.length?sec('비교 중',gs.length,gs.map(cmpRow).join(''),0):'')+(a.length?sec('계획',a.length,a.map(planRow).join(''),1):'');
+ $('list').innerHTML=`<section class="lgrp ${doAnim?'rise':''}" style="--i:0"><div class="card lcard">${items.map(it=>it.type==='cmp'?cmpRow(it.g):planRow(it.p)).join('')}</div></section>`;
 }
 function dueTxt(p){
  if(!p.due)return'';
@@ -1699,9 +1688,9 @@ function planRow(p){
 function cmpRow(g){
  const ms=members(g).sort((a,b)=>(a.t||0)-(b.t||0)), pk=pickOf(g), thumb=(ms.find(p=>p.img)||{}).img;
  const favTag=pk&&pk.fav?`<span aria-hidden="true">·</span><span class="fav" style="font-weight:700">♥ ${esc(pk.name)}</span>`:'';
- return `<article class="plan lrow cmpc" data-grp="${esc(g.id)}" role="button" tabindex="0" aria-label="${esc(g.name)} 비교표 보기">
+ return `<article class="plan lrow cmpc" data-grp="${esc(g.id)}" role="button" tabindex="0" aria-label="${esc(g.name)} (${ms.length}) 비교표 보기">
   <span class="lsw ${CHD[g.cat]||'c-white'}" data-fb="${esc(g.cat)}" title="${esc(lab(g.cat))}">${thumb?`<img src="${esc(iSrc(thumb))}" alt="">`:(GL[g.cat]||'')}</span>
-  <div class="lmid"><div class="lnm">${esc(g.name)}</div><div class="lmt"><i class="dot" style="--d:${STC['비교 중']}"></i><span>비교 중 (${ms.length})</span>${favTag}</div></div>
+  <div class="lmid"><div class="lnm"><span class="truncate">${esc(g.name)}</span><span class="cmp-cnt">(${ms.length})</span></div><div class="lmt"><span class="lst-st cmp-st" style="--d:${STC['비교 중']}">비교 중</span>${favTag}</div></div>
   <div class="lamt">${pk&&cost(pk)?`${won(cost(pk))}<small>${g.bud?`예산 ${won(g.bud)}`:(pk.fav?'유력 기준':'예산 기준')}</small>`:`<span class="none">금액 없음</span>${g.bud?`<small>예산 ${won(g.bud)}</small>`:''}`}</div>
  </article>`;
 }
@@ -1955,8 +1944,8 @@ document.addEventListener('click', e => {
  if (pst) {
      const p = S.plans.find(y => y.id === pst.dataset.pst);
      if (p) {
-         const prev = p.status, i = ST.indexOf(prev), pid = p.id;
-         p.status = ST[(i + 1) % ST.length];
+         const prev = p.status, i = ST_PLAN.indexOf(prev), pid = p.id;
+         p.status = ST_PLAN[(i + 1) % ST_PLAN.length];
          p.u = Date.now(); save(); render();
          toast(`'${p.name}' → ${p.status}`, '되돌리기', () => {
              const cur = S.plans.find(y => y.id === pid);
@@ -2192,8 +2181,14 @@ function renderEditWho(){
 }
 $('f-who').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; curWho = curWho === b.dataset.who ? '' : b.dataset.who; renderEditWho(); });
 $('f-cat').innerHTML = CATS.map(c => `<option>${c}</option>`).join('');
-$('f-status').innerHTML = ST.map(c => `<option>${c}</option>`).join('');
+$('f-status').innerHTML = ST_PLAN.map(c => `<option>${c}</option>`).join('');
 $('f-pri').innerHTML = PRI.map(c => `<option>${c}</option>`).join('');
+function setStatusOpts(allowCmp, val){
+ const opts = allowCmp ? ST : ST_PLAN, sel = $('f-status');
+ sel.innerHTML = opts.map(c => `<option>${c}</option>`).join('');
+ sel.value = opts.includes(val) ? val : opts[0];
+ if (sel._refresh) sel._refresh();
+}
 ['f-cat','f-status','f-pri'].forEach(id => enhanceSelect($(id)));
 enhanceSelect($('sort'), true);
 const amtNum = s => /[억만천백]/.test(String(s)) ? krw(s) : num(s);
@@ -2251,7 +2246,16 @@ function peToggleImgOpts(force){
     box.classList.toggle('hidden', !show); $('f-img-tile').setAttribute('aria-expanded', show);
     if (show) { $('f-link-box').classList.add('hidden'); $('f-link-tile').setAttribute('aria-expanded', 'false'); }
 }
-['f-cat','f-status','f-pri','f-due'].forEach(id => $(id).addEventListener('change', peChips));
+['f-status','f-pri','f-due'].forEach(id => $(id).addEventListener('change', peChips));
+$('f-cat').addEventListener('change', () => {
+    const g = editing?.id ? inGrp(editing) : (ePre && grpOf(ePre.grp));
+    if (g) {
+        const stillCmp = g.cat === $('f-cat').value;
+        setStatusOpts(stillCmp, $('f-status').value);
+        $('f-pc').classList.toggle('hidden', !stillCmp);
+    }
+    peChips();
+});
 $('f-status').addEventListener('change', peRest);
 $('f-due').addEventListener('input', peChips);
 $('f-due-chip').addEventListener('click', e => { if (e.target === $('f-due')) { try { $('f-due').showPicker(); e.preventDefault(); } catch (_) {} } });
@@ -2274,9 +2278,10 @@ function openEdit(p, pre){
  $('f-del').classList.toggle('hidden', !p);
  $('f-more').classList.toggle('hidden', !p); $('f-cmp').classList.toggle('hidden', !p || !!inGrp(p));
  $('f-name').value = p?.name || ''; 
- $('f-cat').value = p?.cat || pre?.cat || (CATS.includes(ui.cat) ? ui.cat : CATS[0]); 
- $('f-status').value = p?.status || (pre?.grp ? '비교 중' : ST[0]);
- $('f-pc').classList.toggle('hidden', !(p ? inGrp(p) : pre?.grp));
+ const isCmp = !!(p ? inGrp(p) : pre?.grp);
+ $('f-cat').value = p?.cat || pre?.cat || (CATS.includes(ui.cat) ? ui.cat : CATS[0]);
+ setStatusOpts(isCmp, p?.status || (pre?.grp ? '비교 중' : ST_PLAN[0]));
+ $('f-pc').classList.toggle('hidden', !isCmp);
  $('f-pros').value = p?.pros || ''; $('f-cons').value = p?.cons || '';
  const amt = n => n ? n.toLocaleString('ko-KR') : '';
  $('f-est').value = amt(p?.est); $('f-fix').value = amt(p?.fix); $('f-dep').value = amt(p?.dep);
@@ -2319,6 +2324,7 @@ $('f-save').onclick = async () => {
      S.del['b'+editing.id] = Date.now(); S.bin = (S.bin || []).filter(x => x.pid !== editing.id);
  }
  const g = editing.id ? inGrp(editing) : (ePre && grpOf(ePre.grp)), moved = g && g.cat !== d.cat;
+ if ((!g || moved) && d.status === '비교 중') d.status = '구상 중';
  if(editing.id) { Object.assign(editing, d); if (moved) ungroup(editing); }
  else S.plans.push({ id:uid(), t:Date.now(), ...(g && !moved ? gMeta(g) : {}), ...d });
  
@@ -2385,11 +2391,11 @@ $('g-save').onclick = () => {
 $('g-undo').onclick = () => {
  const g = gEdit; if (!g) return;
  const now = Date.now(), ms = members(g), snap = grpSnap(ms);
- ms.forEach(p => { ungroup(p); p.u = now; });
+ ms.forEach(p => { ungroup(p); if (p.status === '비교 중') p.status = '구상 중'; p.u = now; });
  cmpBack = null; save(); closeAll(); render(); toast(`'${g.name}' 비교를 풀었어요.`, '되돌리기', () => grpBack(snap));
 };
-/* 비교 빼기·풀기 되돌리기: 비교 정보(GF·fav)만 따로 남겼다가 다시 붙인다 */
-const grpSnap = ps => ps.map(p => ({ id: p.id, f: Object.fromEntries([...GF, 'fav'].filter(k => p[k] != null).map(k => [k, p[k]])) }));
+/* 비교 빼기·풀기 되돌리기: 비교 정보(GF·fav·status)만 따로 남겼다가 다시 붙인다 */
+const grpSnap = ps => ps.map(p => ({ id: p.id, f: Object.fromEntries([...GF, 'fav', 'status'].filter(k => p[k] != null).map(k => [k, p[k]])) }));
 function grpBack(snap){
  const now = Date.now();
  snap.forEach(o => { const p = S.plans.find(x => x.id === o.id); if (!p || p.arch) return; ungroup(p); Object.assign(p, o.f); p.u = now; });
@@ -2628,7 +2634,7 @@ function cmpAct(b){
  if (a === 'pick') return fromCmp(() => openPick(p, g));
  if (a === 'out') {
   const snap = grpSnap([p]);
-  ungroup(p); p.u = now;
+  ungroup(p); if (p.status === '비교 중') p.status = '구상 중'; p.u = now;
   save(); pendingRender = true; toast(`'${p.name}'을(를) 비교에서 뺐어요.`, '되돌리기', () => grpBack(snap));
   if (grpOf(g.id)) renderCmp(); else closeAll();
  }
@@ -2658,7 +2664,7 @@ function archAct(b){
  const a = b.dataset.arch, p = S.plans.find(x => x.id === b.dataset.id);
  if (a === 'toggle') { ui.arch = !ui.arch; renderList(); return; }
  if (!p) return;
- if (a === 'back') { delete p.arch; p.u = Date.now(); save(); render(); toast(`'${p.name}'을(를) 계획으로 꺼냈어요.`); }
+ if (a === 'back') { delete p.arch; if (!p.grp && p.status === '비교 중') p.status = '구상 중'; p.u = Date.now(); save(); render(); toast(`'${p.name}'을(를) 계획으로 꺼냈어요.`); }
  if (a === 'del') { const b = delPlan(p); save(); render(); toast('보관함에서 삭제했어요.', '되돌리기', () => { restorePlan(b); save(); render(); }); }
 }
 
